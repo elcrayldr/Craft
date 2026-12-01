@@ -188,7 +188,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
     refreshRecipe();
     statusMessage="DRAG ITEMS INTO THE GRID OR GENERATE A RANDOM COMBINATION";
     status.setText(statusMessage,juce::dontSendNotification);
-    startTimerHz(60);
+    startTimerHz(30);
 }
 CrayLdrCraftAudioProcessorEditor::~CrayLdrCraftAudioProcessorEditor() {
     setLookAndFeel(nullptr);
@@ -223,10 +223,16 @@ void CrayLdrCraftAudioProcessorEditor::spawnCraftBurst() {
     repaint();
 }
 void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
-    g.fillAll(juce::Colour(0xff303030));
-    g.setColour(juce::Colour(0xff3d3d3d)); g.fillRect(0,0,getWidth(),62);
-    g.setColour(juce::Colour(0xff202020)); g.fillRect(0,62,getWidth(),5);
-    g.setColour(juce::Colour(0xffa0a0a0)); g.drawRect(getLocalBounds().toFloat().reduced(3.0f),4.0f);
+    look.drawIdleLandscape(g,getLocalBounds().toFloat(),worldPhase);
+    // Translucent pixel panels keep controls readable while leaving the world visible.
+    g.setColour(juce::Colour(0xff14283b).withAlpha(0.68f)); g.fillRect(0,0,getWidth(),62);
+    g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(0,62,getWidth(),5);
+    g.setColour(juce::Colour(0xff152b38).withAlpha(0.46f));
+    g.fillRect(600,120,juce::jmax(0,getWidth()-620),370);
+    g.setColour(juce::Colour(0xffa6c8d8).withAlpha(0.48f));
+    g.drawRect(600.0f,120.0f,(float)juce::jmax(0,getWidth()-620),370.0f,2.0f);
+    g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(20,getHeight()-91,getWidth()-40,40);
+    g.setColour(juce::Colour(0xffa0c6d9).withAlpha(0.65f)); g.drawRect(getLocalBounds().toFloat().reduced(3.0f),4.0f);
 
     const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-210)/166.0f);
     const float tableX=30.0f,tableY=105.0f,tableW=176.0f*scale,tableH=166.0f*scale;
@@ -324,12 +330,14 @@ void CrayLdrCraftAudioProcessorEditor::timerCallback() {
                        juce::dontSendNotification);
     bool active=false;
     for(auto& p:particles) if(p.life>0.0f) {
-        constexpr float dt=1.0f/60.0f;
+        constexpr float dt=1.0f/30.0f;
         p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=75.0f*dt; p.life-=dt;
         active=true;
     }
     if(craftFlash>0.0f) { craftFlash=juce::jmax(0.0f,craftFlash-0.035f); active=true; }
-    if(active) repaint();
+    juce::ignoreUnused(active);
+    worldPhase=std::fmod(worldPhase+1.0f/30.0f,10000.0f);
+    repaint();
 }
 void CrayLdrCraftAudioProcessorEditor::mouseDown(const juce::MouseEvent& e) {
     const auto p=e.getPosition();
