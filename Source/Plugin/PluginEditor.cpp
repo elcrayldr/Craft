@@ -252,7 +252,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
     bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);
 
     refreshRecipe();
-    statusMessage="DRAG ITEMS INTO THE GRID OR GENERATE A RANDOM COMBINATION";
+    statusMessage="DRAG ITEMS INTO THE GRID OR OPEN RECIPES";
     status.setText(statusMessage,juce::dontSendNotification);
     startTimerHz(30);
 }
