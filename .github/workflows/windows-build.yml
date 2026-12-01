@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
     paths: [ 'CMakeLists.txt', 'Source/**', '.github/workflows/windows-build.yml' ]
+concurrency:
+  group: craft-windows-vst3-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
