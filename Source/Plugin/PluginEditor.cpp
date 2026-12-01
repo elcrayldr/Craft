@@ -440,6 +440,8 @@ void CrayLdrCraftAudioProcessorEditor::resized() {
         inventoryCells[(size_t)i]={ix+i*itemSize,iy,itemSize,itemSize};
 }
 void CrayLdrCraftAudioProcessorEditor::timerCallback() {
+    // The editor timer runs at 30 Hz; advance the GIF on every UI tick.
+    gifBackground.advance(33);
     const auto in=juce::Decibels::gainToDecibels(processor.getInputPeak(),-100.0f);
     const auto out=juce::Decibels::gainToDecibels(processor.getOutputPeak(),-100.0f);
     meterLabel.setText("IN  "+juce::String(in,1)+" dBFS      OUT  "+juce::String(out,1)+" dBFS",
