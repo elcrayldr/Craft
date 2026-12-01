@@ -1,9 +1,19 @@
 #include "AnimatedGifBackground.h"
 #include "../ThirdParty/gif_load.h"
 #include <BinaryData.h>
-#include <cmath>\n#include <utility>
+#include <cmath>
+#include <utility>
 
 namespace {
+juce::Image soften(const juce::Image& source) {
+    if (!source.isValid()) return source;
+    const int width = source.getWidth();
+    const int height = source.getHeight();
+    auto reduced = source.rescaled(juce::jmax(1, width / 3), juce::jmax(1, height / 3),
+                                   juce::Graphics::lowResamplingQuality);
+    return reduced.rescaled(width, height, juce::Graphics::mediumResamplingQuality);
+}
+
 int decodedInterlaceRow(int actualRow, int height) {
     const int starts[4] = { 0, 4, 2, 1 };
     const int steps[4] = { 8, 8, 4, 2 };
@@ -34,7 +44,7 @@ void AnimatedGifBackground::load() {
         auto firstFrame = juce::GIFImageFormat::loadFrom(bytes.getData(), bytes.getSize());
         if (firstFrame.isValid()) {
             firstFrame = firstFrame.rescaled(480, 270, juce::Graphics::highResamplingQuality);
-            firstFrame.applyGaussianBlurEffect(5.0f);
+            firstFrame = soften(firstFrame);
             frames.push_back({ firstFrame, 100 });
         }
     }
@@ -104,7 +114,7 @@ void AnimatedGifBackground::appendFrame(const GIF_WHDR& h) {
     const bool keepFrame = ((int) h.ifrm % sampleStep == 0) || ((int) h.ifrm >= totalFrames);
     if (keepFrame && frames.size() < 100) {
         auto frame = canvas.createCopy();
-        frame.applyGaussianBlurEffect(5.0f);
+        frame = soften(frame);
         frames.push_back({ std::move(frame), juce::jmax(40, pendingDelayMs) });
         pendingDelayMs = 0;
         ++storedFrameCount;
