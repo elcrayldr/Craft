@@ -15,6 +15,7 @@ target_compile_definitions(CrayLdrCraft PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=
 target_link_libraries(CrayLdrCraft PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_gui_extra PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 if(MSVC)
  target_compile_options(CrayLdrCraft PRIVATE /W4 /permissive-)
+ target_link_libraries(CrayLdrCraft PRIVATE winmm)
 endif()
 
 enable_testing()
