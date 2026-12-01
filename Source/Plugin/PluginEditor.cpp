@@ -70,8 +70,8 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-300)/166.0f);
  const int sx=30+(int)(30.0f*scale),sy=96+(int)(17.0f*scale),cell=(int)(18.0f*scale);
  for(int i=0;i<9;++i)cells[(size_t)i]={sx+(i%3)*(cell+(int)scale),sy+(i/3)*(cell+(int)scale),cell,cell};
- const int ix=52,iy=h-146,cellW=54,cellH=54,gap=12;
- for(int i=0;i<9;++i)inventoryCells[(size_t)i]={ix+i*(cellW+gap),iy,cellW,cellH};
+ const int ix=52,iy=h-154,cellW=44,cellH=44,gap=8;
+ for(int i=0;i<9;++i){const int row=i/5,col=i%5;inventoryCells[(size_t)i]={ix+col*(cellW+gap),iy+row*(cellH+gap),cellW,cellH};}
  const int labelW=72,sliderX=630+labelW,sliderW=juce::jmax(40,w-sliderX-24),sliderY=246,rowH=32;
  for(int i=0;i<5;++i){moduleLabels[(size_t)i].setBounds(630,sliderY+i*rowH,labelW,rowH);moduleSliders[(size_t)i].setBounds(sliderX,sliderY+i*rowH,sliderW,rowH);}
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setVisible(editMode);moduleLabels[(size_t)i].setVisible(editMode);}
