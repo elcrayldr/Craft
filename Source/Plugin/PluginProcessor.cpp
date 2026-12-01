@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 CrayLdrCraftAudioProcessor::CrayLdrCraftAudioProcessor():AudioProcessor(BusesProperties().withInput("Input",juce::AudioChannelSet::stereo(),true).withOutput("Output",juce::AudioChannelSet::stereo(),true)),apvts(*this,nullptr,"CRAFT_STATE",createParams()){
@@ -130,7 +131,30 @@ void CrayLdrCraftAudioProcessor::applyRecipe(){
  }
  publishEngineState();
 }
-void CrayLdrCraftAudioProcessor::getStateInformation(juce::MemoryBlock& d){auto s=apvts.copyState();std::unique_ptr<juce::XmlElement>x(s.createXml());copyXmlToBinary(*x,d);}
-void CrayLdrCraftAudioProcessor::setStateInformation(const void* data,int size){std::unique_ptr<juce::XmlElement>x(getXmlFromBinary(data,size));if(x&&x->hasTagName(apvts.state.getType()))apvts.replaceState(juce::ValueTree::fromXml(*x));publishEngineState();}
+void CrayLdrCraftAudioProcessor::getStateInformation(juce::MemoryBlock& d){
+ auto s=apvts.copyState();s.setProperty("craftVersion",2,nullptr);
+ std::unique_ptr<juce::XmlElement>x(s.createXml());copyXmlToBinary(*x,d);
+}
+void CrayLdrCraftAudioProcessor::setStateInformation(const void* data,int size){
+ std::unique_ptr<juce::XmlElement>x(getXmlFromBinary(data,size));
+ if(x&&x->hasTagName(apvts.state.getType())){
+  apvts.replaceState(juce::ValueTree::fromXml(*x));
+  const int version=(int)apvts.state.getProperty("craftVersion",1);
+  if(version<2){
+   const auto slots=getSlots();const auto recipe=craft::recipeFor(slots);
+   for(int i=0;i<9;++i)if(slots[(size_t)i]==craft::Ingredient::pitch){
+    const float oldAmount=moduleRaw[(size_t)i][0]->load(std::memory_order_relaxed);
+    float migrated=oldAmount;
+    if(recipe=="Slowed + Reverb"&&std::abs(oldAmount-0.25f)<0.001f)migrated=0.375f;
+    else if(recipe=="Dream"&&std::abs(oldAmount-0.40f)<0.001f)migrated=0.2916667f;
+    else if(recipe=="Shimmer"&&std::abs(oldAmount-0.68f)<0.001f)migrated=0.7916667f;
+    else if(std::abs(oldAmount-0.50f)<0.001f)migrated=0.375f;
+    if(migrated!=oldAmount)if(auto*p=apvts.getParameter(moduleParamId(i,"amount")))p->setValueNotifyingHost(p->convertTo0to1(migrated));
+   }
+   apvts.state.setProperty("craftVersion",2,nullptr);
+  }
+ }
+ publishEngineState();
+}
 juce::AudioProcessorEditor* CrayLdrCraftAudioProcessor::createEditor(){return new CrayLdrCraftAudioProcessorEditor(*this);}
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter(){return new CrayLdrCraftAudioProcessor();}
