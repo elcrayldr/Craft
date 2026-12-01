@@ -68,6 +68,14 @@ void CrayLdrCraftAudioProcessor::moveSlot(int from,int to){
  }
  engine.setChain(s);publishEngineState();
 }
+void CrayLdrCraftAudioProcessor::swapSlots(int first,int second){
+ if(first<0||first>8||second<0||second>8||first==second)return;
+ auto slots=getSlots();std::swap(slots[(size_t)first],slots[(size_t)second]);
+ const char* names[6]={"amount","rate","tone","feedback","mix","enabled"};
+ for(const auto* name:names){auto* a=apvts.getParameter(moduleParamId(first,name));auto* b=apvts.getParameter(moduleParamId(second,name));if(a&&b){const float av=a->getValue(),bv=b->getValue();a->setValueNotifyingHost(bv);b->setValueNotifyingHost(av);}}
+ for(int i=0;i<9;++i)if(auto*p=apvts.getParameter("slot"+juce::String(i)))p->setValueNotifyingHost(p->convertTo0to1((float)(int)slots[(size_t)i]));
+ engine.setChain(slots);publishEngineState();
+}
 void CrayLdrCraftAudioProcessor::applyRecipe(){
  auto slots=getSlots();engine.setChain(slots);
  const auto recipe=craft::recipeFor(slots);
