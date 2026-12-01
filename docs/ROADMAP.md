@@ -16,7 +16,7 @@
 - [x] Windows x64 GitHub Actions build workflow
 
 ## Still required before a usable release
-- [ ] Compile CI and fix any compiler/linker errors
+- [x] Compile Windows x64 VST3 in GitHub Actions (2026-12-01; artifact uploaded)
 - [ ] Verify actual Minecraft crafting-table sprite alignment and pixel scaling
 - [ ] Package only permitted GUI assets with the local plugin build
 - [ ] Replace prototype pitch effect with a proper pitch shifter
