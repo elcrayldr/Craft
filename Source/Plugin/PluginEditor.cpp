@@ -297,7 +297,7 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
     g.fillRect(600,120,juce::jmax(0,getWidth()-620),juce::jmax(0,getHeight()-145));
     g.setColour(juce::Colour(0xffa6c8d8).withAlpha(0.48f));
     g.drawRect(600.0f,120.0f,(float)juce::jmax(0,getWidth()-620),(float)juce::jmax(0,getHeight()-145),2.0f);
-    g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(20,getHeight()-91,getWidth()-40,40);
+    g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(20,getHeight()-50,getWidth()-40,40);
     g.setColour(juce::Colour(0xffa0c6d9).withAlpha(0.65f)); g.drawRect(getLocalBounds().toFloat().reduced(3.0f),4.0f);
 
     const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-210)/166.0f);
@@ -350,7 +350,7 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
                juce::jmax(650,getWidth()-310),447,130,20,juce::Justification::centred);
 
     // Context panel: selected ingredient details or the final crafted recipe.
-    const int infoX=620,infoY=480,infoW=juce::jmax(150,getWidth()-650),infoH=juce::jmax(100,getHeight()-590);
+    const int infoX=620,infoY=480,infoW=juce::jmax(150,getWidth()-650),infoH=juce::jmax(70,getHeight()-540);
     g.setColour(juce::Colour(0xff171923).withAlpha(0.90f)); g.fillRect(infoX,infoY,infoW,infoH);
     g.setColour(juce::Colour(0xffb38be8).withAlpha(0.85f)); g.drawRect(infoX,infoY,infoW,infoH,2);
     auto infoIngredient=hoveredIngredient!=craft::Ingredient::none?hoveredIngredient:selectedIngredient;
@@ -363,17 +363,15 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
         int parameterSlot=-1;
         if(hoverCell>=0 && currentSlots[(size_t)hoverCell]==infoIngredient) parameterSlot=hoverCell;
         if(parameterSlot<0) for(int i=0;i<9;++i) if(currentSlots[(size_t)i]==infoIngredient){parameterSlot=i;break;}
-        if(parameterSlot>=0) {
-            const auto amountValue=processor.apvts.getRawParameterValue(CrayLdrCraftAudioProcessor::moduleParamId(parameterSlot,"amount"));
-            const auto rateValue=processor.apvts.getRawParameterValue(CrayLdrCraftAudioProcessor::moduleParamId(parameterSlot,"rate"));
-            if(infoIngredient==craft::Ingredient::pitch) {
-                const float semitones=juce::jmap(amountValue?amountValue->load():0.375f,-12.0f,12.0f);
-                detail+="\n\nCURRENT SHIFT: "+juce::String(semitones,1)+" semitones ("+juce::String(semitones*100.0f,0)+" cents).";
-                detail+="\nThis shifter preserves duration; it does not slow the tempo.";
-            } else {
-                detail+="\n\nAMOUNT: "+juce::String((amountValue?amountValue->load():0.5f)*100.0f,0)+"%";
-                if(rateValue) detail+="    RATE: "+juce::String(rateValue->load()*100.0f,0)+"%";
-            }
+        const auto amountValue=parameterSlot>=0?processor.apvts.getRawParameterValue(CrayLdrCraftAudioProcessor::moduleParamId(parameterSlot,"amount")):nullptr;
+        const auto rateValue=parameterSlot>=0?processor.apvts.getRawParameterValue(CrayLdrCraftAudioProcessor::moduleParamId(parameterSlot,"rate")):nullptr;
+        if(infoIngredient==craft::Ingredient::pitch) {
+            const float semitones=juce::jmap(amountValue?amountValue->load():0.375f,-12.0f,12.0f);
+            detail+="\n\nCURRENT SHIFT: "+juce::String(semitones,1)+" semitones ("+juce::String(semitones*100.0f,0)+" cents).";
+            detail+="\nPitch changes; playback duration is preserved. No tempo slowdown.";
+        } else if(parameterSlot>=0) {
+            detail+="\n\nAMOUNT: "+juce::String((amountValue?amountValue->load():0.5f)*100.0f,0)+"%";
+            if(rateValue) detail+="    RATE: "+juce::String(rateValue->load()*100.0f,0)+"%";
         }
         g.setColour(juce::Colour(0xffe6e1ef)); g.setFont(juce::Font(12.0f));
         g.drawFittedText(detail,infoX+12,infoY+34,infoW-24,infoH-42,juce::Justification::topLeft,7);
@@ -418,7 +416,7 @@ void CrayLdrCraftAudioProcessorEditor::resized() {
     bypassButton.setBounds(w-125,116,105,30);
     soundButton.setBounds(w-125,154,105,30);
     recipe.setBounds(620,140,w-650,36);
-    status.setBounds(30,h-82,w-60,24);
+    status.setBounds(30,h-39,w-60,24);
     meterLabel.setBounds(620,190,w-650,24);
 
     const int mixX=juce::jmax(650,w-310);
