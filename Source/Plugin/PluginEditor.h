@@ -12,6 +12,16 @@ public:
                           juce::Slider&) override;
 };
 
+class CraftRecipePicker final : public juce::Component {
+public:
+    explicit CraftRecipePicker(MinecraftLook& assets) : look(assets) {}
+    std::function<void(int)> onSelect;
+    void paint(juce::Graphics&) override;
+    void mouseUp(const juce::MouseEvent&) override;
+private:
+    MinecraftLook& look;
+};
+
 class CrayLdrCraftAudioProcessorEditor final : public juce::AudioProcessorEditor,
                                                private juce::Timer {
 public:
@@ -31,16 +41,19 @@ private:
     MinecraftLook look;
     MinecraftCraftLookAndFeel minecraftLookAndFeel;
     juce::Label title, recipe, status, meterLabel, mixLabel;
-    juce::TextButton craftButton{"CRAFT"}, comboButton{"RANDOM COMBO"},
+    juce::TextButton craftButton{"CRAFT"}, comboButton{"RECIPES"},
                      clearButton{"CLEAR"}, bypassButton{"BYPASS"},
                      soundButton{"SOUND ON"};
     juce::Slider wet;
+    CraftRecipePicker recipePicker{look};
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> wetAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
     std::array<juce::Rectangle<int>,9> cells{}, inventoryCells{};
     std::array<Particle,24> particles{};
     int dragIngredient=0, hoverCell=-1, hoverInventory=-1, previousCombo=-1;
     craft::Ingredient hoveredIngredient=craft::Ingredient::none;
+    craft::Ingredient selectedIngredient=craft::Ingredient::none;
+    bool hoveringResult=false;
     juce::String statusMessage;
     float craftFlash=0.0f;
     float worldPhase=0.0f;
