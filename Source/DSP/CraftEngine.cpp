@@ -35,9 +35,10 @@ void CraftEngine::processModule(float& x,ModuleState& s,craft::Ingredient type,c
   s.phase+=1.0f/(grainSeconds*(float)sr);
   if(s.phase>=1.0f)s.phase-=1.0f;
   s.phase2=s.phase+0.5f;if(s.phase2>=1.0f)s.phase2-=1.0f;
+  const float baseDelay=(minimumDelaySeconds+juce::jmax(0.0f,ratio-1.0f)*grainSeconds)*(float)sr;
   const float excursion=(1.0f-ratio)*grainSeconds*(float)sr;
-  const float d0=minimumDelaySeconds*(float)sr+excursion*s.phase;
-  const float d1=minimumDelaySeconds*(float)sr+excursion*s.phase2;
+  const float d0=baseDelay+excursion*s.phase;
+  const float d1=baseDelay+excursion*s.phase2;
   auto read=[&](float d){float pos=(float)s.write-d;while(pos<0)pos+=(float)size;int i0=(int)pos%size,i1=(i0+1)%size;float f=pos-std::floor(pos);return s.delay[(size_t)i0]*(1-f)+s.delay[(size_t)i1]*f;};
   const float w0=0.5f-0.5f*std::cos(2*pi*s.phase);
   const float w1=0.5f-0.5f*std::cos(2*pi*s.phase2);
