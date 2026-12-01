@@ -18,7 +18,7 @@ public:
  juce::String getRecipeName()const{return craft::recipeFor(getSlots());}
  std::array<craft::Ingredient,9> getSlots()const;void setSlot(int,craft::Ingredient);void clearGrid();void applyRecipe();
  static juce::String moduleParamId(int slot,const juce::String& name){return "m"+juce::String(slot)+"_"+name;}
- void moveSlot(int from,int to);
+ void moveSlot(int from,int to);void swapSlots(int first,int second);
 private:
  static juce::AudioProcessorValueTreeState::ParameterLayout createParams();
  void publishEngineState() noexcept;
