@@ -4,7 +4,7 @@ A Windows x64 VST3 audio-effects crafting workstation built with JUCE 8.0.6, C++
 
 ## Current implementation status
 
-**Source foundation committed. Not yet compiled or validated in a DAW.** The repository now contains:
+**Windows x64 VST3 CI build passed on 2026-12-01. Not yet validated in FL Studio or Cubase.** The repository now contains:
 - JUCE/CMake VST3 project configuration and a Windows GitHub Actions build workflow.
 - A large 3×3 crafting-table UI concept with nine ingredient tiles, drag-to-slot placement and click-to-remove.
 - Recipe matching independent of slot position, duplicate ingredient support and row-major custom chains.
