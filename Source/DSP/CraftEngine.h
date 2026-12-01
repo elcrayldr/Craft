@@ -12,6 +12,6 @@ public:
 private:
  struct State {float z1=0,env=0,phase=0;int delayWrite=0;std::array<float,96000> delay{};};
  std::array<std::atomic<int>,9> chain{};std::array<State,2> state{};
- double sampleRate=44100.0;std::atomic<float> wet{1.0f},output{1.0f};
+ double sampleRate=44100.0;std::atomic<float> wet{1.0f},output{1.0f};float smoothedWet=1.0f,smoothedOutput=1.0f;
  void processSample(float&,State&,craft::Ingredient);
 };
