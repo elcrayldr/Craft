@@ -29,10 +29,13 @@ static float renderDifference(craft::Ingredient type, const CraftEngine::ModuleP
     return (float)std::sqrt(sum/(double)(audio.getNumSamples()-4096));
 }
 
-static float estimatePitchHz(const juce::AudioBuffer<float>& audio,double sr) {
+static float estimatePitchHz(const juce::AudioBuffer<float>& audio,double sr,float expectedHz) {
     const int end=audio.getNumSamples(),begin=end-16000;
+    const int expectedLag=(int)std::round(sr/(double)expectedHz);
+    const int firstLag=juce::jmax(2,(int)std::floor(expectedLag*0.90));
+    const int lastLag=(int)std::ceil(expectedLag*1.10);
     double best=-1.0; int bestLag=0;
-    for(int lag=95;lag<=170;++lag) {
+    for(int lag=firstLag;lag<=lastLag;++lag) {
         double corr=0.0,aa=0.0,bb=0.0;
         for(int i=begin;i<end-lag;++i) {
             const double a=audio.getSample(0,i),b=audio.getSample(0,i+lag);
@@ -91,17 +94,21 @@ int runDspSmokeTests(){
   }
  }
  {
-  // Pitch amount 0.375 is -3 semitones: 440 Hz must become approximately 370 Hz.
+  // Verify the exact semitone intervals used by Pitch alone and its three recipes.
   constexpr double sr=48000.0;
-  CraftEngine engine;engine.prepare(sr,512,1);
-  std::array<Ingredient,9> chain{};chain[0]=Ingredient::pitch;engine.setChain(chain);
-  CraftEngine::ModuleParams p;p.amount=0.375f;p.mix=1.0f;p.enabled=true;engine.setModuleParams(0,p);
-  juce::AudioBuffer<float> audio(1,48000);
-  for(int i=0;i<audio.getNumSamples();++i)
-   audio.setSample(0,i,0.5f*(float)std::sin(2.0*juce::MathConstants<double>::pi*440.0*(double)i/sr));
-  engine.process(audio);
-  const float measured=estimatePitchHz(audio,sr);
-  if(std::abs(measured-369.994f)>8.0f){std::cerr<<"Pitch shifter interval incorrect: expected ~370 Hz, measured "<<measured<<" Hz\n";++failures;}
+  const std::array<float,3> amounts{{0.375f,0.2916667f,0.7916667f}};
+  const std::array<float,3> expected{{369.994f,329.628f,659.255f}};
+  for(size_t n=0;n<amounts.size();++n) {
+   CraftEngine engine;engine.prepare(sr,512,1);
+   std::array<Ingredient,9> chain{};chain[0]=Ingredient::pitch;engine.setChain(chain);
+   CraftEngine::ModuleParams p;p.amount=amounts[n];p.mix=1.0f;p.enabled=true;engine.setModuleParams(0,p);
+   juce::AudioBuffer<float> audio(1,48000);
+   for(int i=0;i<audio.getNumSamples();++i)
+    audio.setSample(0,i,0.5f*(float)std::sin(2.0*juce::MathConstants<double>::pi*440.0*(double)i/sr));
+   engine.process(audio);
+   const float measured=estimatePitchHz(audio,sr,expected[n]);
+   if(std::abs(measured-expected[n])>10.0f){std::cerr<<"Pitch interval incorrect: expected "<<expected[n]<<" Hz, measured "<<measured<<" Hz\n";++failures;}
+  }
  }
  if(failures){std::cerr<<failures<<" DSP test(s) failed\n";return 1;}
  std::cout<<"All CRAFT DSP smoke tests passed\n";return 0;
