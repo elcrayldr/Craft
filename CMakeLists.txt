@@ -16,3 +16,10 @@ target_link_libraries(CrayLdrCraft PRIVATE juce::juce_audio_utils juce::juce_dsp
 if(MSVC)
  target_compile_options(CrayLdrCraft PRIVATE /W4 /permissive-)
 endif()
+
+enable_testing()
+juce_add_console_app(CrayLdrCraftTests PRODUCT_NAME "CRAY LDR CRAFT Tests")
+juce_generate_juce_header(CrayLdrCraftTests)
+target_sources(CrayLdrCraftTests PRIVATE tests/RecipeTests.cpp Source/Crafting/RecipeBook.cpp Source/Crafting/RecipeBook.h)
+target_link_libraries(CrayLdrCraftTests PRIVATE juce::juce_core PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+add_test(NAME CRAFT_RecipeTests COMMAND CrayLdrCraftTests)
