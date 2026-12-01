@@ -1,6 +1,10 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
-CrayLdrCraftAudioProcessor::CrayLdrCraftAudioProcessor():AudioProcessor(BusesProperties().withInput("Input",juce::AudioChannelSet::stereo(),true).withOutput("Output",juce::AudioChannelSet::stereo(),true)),apvts(*this,nullptr,"CRAFT_STATE",createParams()){}
+CrayLdrCraftAudioProcessor::CrayLdrCraftAudioProcessor():AudioProcessor(BusesProperties().withInput("Input",juce::AudioChannelSet::stereo(),true).withOutput("Output",juce::AudioChannelSet::stereo(),true)),apvts(*this,nullptr,"CRAFT_STATE",createParams()){
+ wetRaw=apvts.getRawParameterValue("wet");outputRaw=apvts.getRawParameterValue("output");bypassRaw=apvts.getRawParameterValue("bypass");
+ const char* names[6]={"amount","rate","tone","feedback","mix","enabled"};
+ for(int i=0;i<9;++i){slotRaw[(size_t)i]=apvts.getRawParameterValue("slot"+juce::String(i));for(int k=0;k<6;++k)moduleRaw[(size_t)i][(size_t)k]=apvts.getRawParameterValue(moduleParamId(i,names[k]));}
+}
 juce::AudioProcessorValueTreeState::ParameterLayout CrayLdrCraftAudioProcessor::createParams(){
  juce::AudioProcessorValueTreeState::ParameterLayout p;
  p.add(std::make_unique<juce::AudioParameterFloat>("wet","Global Wet",juce::NormalisableRange<float>(0,1),1));
@@ -23,12 +27,12 @@ bool CrayLdrCraftAudioProcessor::isBusesLayoutSupported(const BusesLayout& l)con
 void CrayLdrCraftAudioProcessor::publishEngineState() noexcept{
  engine.setChain(getSlots());
  for(int i=0;i<9;++i){CraftEngine::ModuleParams p;
-  p.amount=apvts.getRawParameterValue(moduleParamId(i,"amount"))->load(std::memory_order_relaxed);
-  p.rate=apvts.getRawParameterValue(moduleParamId(i,"rate"))->load(std::memory_order_relaxed);
-  p.tone=apvts.getRawParameterValue(moduleParamId(i,"tone"))->load(std::memory_order_relaxed);
-  p.feedback=apvts.getRawParameterValue(moduleParamId(i,"feedback"))->load(std::memory_order_relaxed);
-  p.mix=apvts.getRawParameterValue(moduleParamId(i,"mix"))->load(std::memory_order_relaxed);
-  p.enabled=apvts.getRawParameterValue(moduleParamId(i,"enabled"))->load(std::memory_order_relaxed)>0.5f;
+  p.amount=moduleRaw[(size_t)i][0]->load(std::memory_order_relaxed);
+  p.rate=moduleRaw[(size_t)i][1]->load(std::memory_order_relaxed);
+  p.tone=moduleRaw[(size_t)i][2]->load(std::memory_order_relaxed);
+  p.feedback=moduleRaw[(size_t)i][3]->load(std::memory_order_relaxed);
+  p.mix=moduleRaw[(size_t)i][4]->load(std::memory_order_relaxed);
+  p.enabled=moduleRaw[(size_t)i][5]->load(std::memory_order_relaxed)>0.5f;
   engine.setModuleParams(i,p);
  }
 }
@@ -37,15 +41,15 @@ void CrayLdrCraftAudioProcessor::processBlock(juce::AudioBuffer<float>& b,juce::
  float inPeak=0.0f;for(int ch=0;ch<b.getNumChannels();++ch)inPeak=juce::jmax(inPeak,b.getMagnitude(ch,0,b.getNumSamples()));
  inputPeak.store(inPeak,std::memory_order_relaxed);
  publishEngineState();
- engine.setWet(apvts.getRawParameterValue("wet")->load(std::memory_order_relaxed));
- engine.setOutput(juce::Decibels::decibelsToGain(apvts.getRawParameterValue("output")->load(std::memory_order_relaxed)));
- engine.setBypass(apvts.getRawParameterValue("bypass")->load(std::memory_order_relaxed)>0.5f);
+ engine.setWet(wetRaw->load(std::memory_order_relaxed));
+ engine.setOutput(juce::Decibels::decibelsToGain(outputRaw->load(std::memory_order_relaxed)));
+ engine.setBypass(bypassRaw->load(std::memory_order_relaxed)>0.5f);
  engine.process(b);
  float outPeak=0.0f;for(int ch=0;ch<b.getNumChannels();++ch)outPeak=juce::jmax(outPeak,b.getMagnitude(ch,0,b.getNumSamples()));
  outputPeak.store(outPeak,std::memory_order_relaxed);
 }
 std::array<craft::Ingredient,9> CrayLdrCraftAudioProcessor::getSlots()const{
- std::array<craft::Ingredient,9>s{};for(int i=0;i<9;++i)s[(size_t)i]=(craft::Ingredient)(int)apvts.getRawParameterValue("slot"+juce::String(i))->load(std::memory_order_relaxed);return s;
+ std::array<craft::Ingredient,9>s{};for(int i=0;i<9;++i)s[(size_t)i]=(craft::Ingredient)(int)slotRaw[(size_t)i]->load(std::memory_order_relaxed);return s;
 }
 void CrayLdrCraftAudioProcessor::setSlot(int i,craft::Ingredient v){
  if(i<0||i>8)return;if(auto*p=apvts.getParameter("slot"+juce::String(i)))p->setValueNotifyingHost(p->convertTo0to1((float)(int)v));engine.setChain(getSlots());
