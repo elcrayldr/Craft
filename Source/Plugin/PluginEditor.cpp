@@ -36,6 +36,8 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
 }
 void CrayLdrCraftAudioProcessorEditor::refreshModuleAttachments(){
  for(auto&a:moduleAttachments)a.reset();
+ moduleEnabledAttachment.reset();
+ moduleEnabledAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,CrayLdrCraftAudioProcessor::moduleParamId(selectedSlot,"enabled"),moduleEnabled);
  for(int i=0;i<5;++i)moduleAttachments[(size_t)i]=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,CrayLdrCraftAudioProcessor::moduleParamId(selectedSlot,juce::String(i==0?"amount":i==1?"rate":i==2?"tone":i==3?"feedback":"mix")),moduleSliders[(size_t)i]);
  auto slots=processor.getSlots();auto id=slots[(size_t)selectedSlot];
  moduleTitle.setText("SLOT "+juce::String(selectedSlot+1)+"  /  "+craft::ingredientName(id),juce::dontSendNotification);
