@@ -8,10 +8,12 @@
 
 static float renderDifference(craft::Ingredient type, const CraftEngine::ModuleParams& params) {
     constexpr double sr=48000.0;
-    CraftEngine engine; engine.prepare(sr,512,1);
+    // CraftEngine owns large fixed reverb buffers; keep it off the small Windows test stack.
+    auto engine = std::make_unique<CraftEngine>();
+    engine->prepare(sr,512,1);
     std::array<craft::Ingredient,9> chain{}; chain[0]=type;
-    engine.setChain(chain); engine.setModuleParams(0,params);
-    engine.setWet(1.0f); engine.setOutput(1.0f); engine.setBypass(false);
+    engine->setChain(chain); engine->setModuleParams(0,params);
+    engine->setWet(1.0f); engine->setOutput(1.0f); engine->setBypass(false);
     juce::AudioBuffer<float> audio(1,16384);
     for(int i=0;i<audio.getNumSamples();++i) {
         const double t=(double)i/sr;
@@ -20,7 +22,7 @@ static float renderDifference(craft::Ingredient type, const CraftEngine::ModuleP
     }
     std::vector<float> dry((size_t)audio.getNumSamples());
     for(int i=0;i<audio.getNumSamples();++i) dry[(size_t)i]=audio.getSample(0,i);
-    engine.process(audio);
+    engine->process(audio);
     double sum=0.0;
     for(int i=4096;i<audio.getNumSamples();++i) {
         const double d=(double)audio.getSample(0,i)-dry[(size_t)i];
@@ -99,13 +101,14 @@ int runDspSmokeTests(){
   const std::array<float,3> amounts{{0.375f,0.2916667f,0.7916667f}};
   const std::array<float,3> expected{{369.994f,329.628f,659.255f}};
   for(size_t n=0;n<amounts.size();++n) {
-   CraftEngine engine;engine.prepare(sr,512,1);
-   std::array<Ingredient,9> chain{};chain[0]=Ingredient::pitch;engine.setChain(chain);
-   CraftEngine::ModuleParams p;p.amount=amounts[n];p.mix=1.0f;p.enabled=true;engine.setModuleParams(0,p);
+   // Keep the large DSP state on the heap to avoid Windows stack exhaustion.
+   auto engine=std::make_unique<CraftEngine>();engine->prepare(sr,512,1);
+   std::array<Ingredient,9> chain{};chain[0]=Ingredient::pitch;engine->setChain(chain);
+   CraftEngine::ModuleParams p;p.amount=amounts[n];p.mix=1.0f;p.enabled=true;engine->setModuleParams(0,p);
    juce::AudioBuffer<float> audio(1,48000);
    for(int i=0;i<audio.getNumSamples();++i)
     audio.setSample(0,i,0.5f*(float)std::sin(2.0*juce::MathConstants<double>::pi*440.0*(double)i/sr));
-   engine.process(audio);
+   engine->process(audio);
    const float measured=estimatePitchHz(audio,sr,expected[n]);
    if(std::abs(measured-expected[n])>10.0f){std::cerr<<"Pitch interval incorrect: expected "<<expected[n]<<" Hz, measured "<<measured<<" Hz\n";++failures;}
   }
