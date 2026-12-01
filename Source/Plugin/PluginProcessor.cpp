@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 CrayLdrCraftAudioProcessor::CrayLdrCraftAudioProcessor():AudioProcessor(BusesProperties().withInput("Input",juce::AudioChannelSet::stereo(),true).withOutput("Output",juce::AudioChannelSet::stereo(),true)),apvts(*this,nullptr,"CRAFT_STATE",createParams()){
