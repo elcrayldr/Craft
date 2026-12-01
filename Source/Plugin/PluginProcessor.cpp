@@ -8,7 +8,7 @@ CrayLdrCraftAudioProcessor::CrayLdrCraftAudioProcessor():AudioProcessor(BusesPro
 }
 juce::AudioProcessorValueTreeState::ParameterLayout CrayLdrCraftAudioProcessor::createParams(){
  juce::AudioProcessorValueTreeState::ParameterLayout p;
- p.add(std::make_unique<juce::AudioParameterFloat>("wet","Global Wet",juce::NormalisableRange<float>(0,1),1));
+ p.add(std::make_unique<juce::AudioParameterFloat>("wet","Global Wet / Mix",juce::NormalisableRange<float>(0,1),1));
  p.add(std::make_unique<juce::AudioParameterFloat>("output","Output",juce::NormalisableRange<float>(-24,12,0.01f),0));
  p.add(std::make_unique<juce::AudioParameterBool>("bypass","Bypass",false));
  for(int i=0;i<9;++i){
@@ -81,30 +81,31 @@ void CrayLdrCraftAudioProcessor::applyRecipe(){
  auto slots=getSlots();engine.setChain(slots);
  const auto recipe=craft::recipeFor(slots);
  for(int i=0;i<9;++i){
-  auto id=slots[(size_t)i];float amount=0.5f,rate=0.35f,tone=0.75f,feedback=0.3f,mix=1.0f;
+  auto id=slots[(size_t)i];float amount=0.5f,rate=0.35f,tone=0.75f,feedback=0.3f;
   switch(id){
-   case craft::Ingredient::pitch:amount=0.5f;rate=0.28f;mix=0.85f;break;
-   case craft::Ingredient::filter:amount=0.72f;tone=0.42f;mix=1.0f;break;
-   case craft::Ingredient::reverb:amount=0.62f;rate=0.48f;mix=0.72f;break;
-   case craft::Ingredient::delay:amount=0.42f;rate=0.34f;feedback=0.42f;mix=0.55f;break;
-   case craft::Ingredient::chorus:amount=0.34f;rate=0.25f;mix=0.55f;break;
-   case craft::Ingredient::distortion:amount=0.28f;mix=0.48f;break;
-   case craft::Ingredient::saturation:amount=0.32f;mix=0.65f;break;
-   case craft::Ingredient::noise:amount=0.18f;tone=0.62f;mix=0.35f;break;
-   case craft::Ingredient::compressor:amount=0.62f;tone=0.35f;mix=1.0f;break;
+   case craft::Ingredient::pitch:amount=0.5f;rate=0.28f;break;
+   case craft::Ingredient::filter:amount=0.72f;tone=0.42f;break;
+   case craft::Ingredient::reverb:amount=0.62f;rate=0.48f;break;
+   case craft::Ingredient::delay:amount=0.42f;rate=0.34f;feedback=0.42f;break;
+   case craft::Ingredient::chorus:amount=0.34f;rate=0.25f;break;
+   case craft::Ingredient::distortion:amount=0.28f;break;
+   case craft::Ingredient::saturation:amount=0.32f;break;
+   case craft::Ingredient::noise:amount=0.18f;tone=0.62f;break;
+   case craft::Ingredient::compressor:amount=0.62f;tone=0.35f;break;
    default:break;
   }
   if(recipe=="Echo Chamber"&&id==craft::Ingredient::delay){rate=0.30f;feedback=0.48f;}
   if(recipe=="Echo Chamber"&&id==craft::Ingredient::reverb)amount=0.68f;
-  if(recipe=="Slowed + Reverb"&&id==craft::Ingredient::pitch){amount=0.25f;mix=1.0f;}
+  if(recipe=="Slowed + Reverb"&&id==craft::Ingredient::pitch)amount=0.25f;
   if(recipe=="Underwater"&&id==craft::Ingredient::filter)tone=0.12f;
   if(recipe=="Dub Echo"&&id==craft::Ingredient::delay){rate=0.24f;feedback=0.55f;}
   if(recipe=="Lo-Fi"&&id==craft::Ingredient::noise)amount=0.32f;
-  if(recipe=="Dream"&&id==craft::Ingredient::pitch){amount=0.40f;mix=0.9f;}
-  if(recipe=="Shimmer"&&id==craft::Ingredient::pitch){amount=0.68f;mix=0.75f;}
+  if(recipe=="Dream"&&id==craft::Ingredient::pitch)amount=0.40f;
+  if(recipe=="Shimmer"&&id==craft::Ingredient::pitch)amount=0.68f;
   if(recipe=="Wasteland"&&id==craft::Ingredient::distortion)amount=0.72f;
   if(recipe=="Old Radio"&&id==craft::Ingredient::filter)tone=0.18f;
-  const float values[6]={amount,rate,tone,feedback,mix,1.0f};const char* names[6]={"amount","rate","tone","feedback","mix","enabled"};
+  const float values[6]={amount,rate,tone,feedback,1.0f,1.0f};
+  const char* names[6]={"amount","rate","tone","feedback","mix","enabled"};
   for(int k=0;k<6;++k)if(auto*p=apvts.getParameter(moduleParamId(i,names[k])))p->setValueNotifyingHost(p->convertTo0to1(values[k]));
  }
  publishEngineState();
