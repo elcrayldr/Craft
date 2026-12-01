@@ -1,0 +1,23 @@
+name: Windows VST3 build
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'CMakeLists.txt', 'Source/**', '.github/workflows/windows-build.yml' ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+      - name: Build VST3
+        run: cmake --build build --config Release --target CrayLdrCraft_VST3
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRAY-LDR-CRAFT-Windows-x64-VST3
+          path: build/CrayLdrCraft_artefacts/Release/VST3/
