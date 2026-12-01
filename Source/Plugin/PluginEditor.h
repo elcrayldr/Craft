@@ -1,7 +1,8 @@
 #pragma once
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
-#include "../UI/MinecraftLook.h"\n#include "../UI/AnimatedGifBackground.h"
+#include "../UI/MinecraftLook.h"
+#include "../UI/AnimatedGifBackground.h"
 
 class MinecraftCraftLookAndFeel final : public juce::LookAndFeel_V4 {
 public:
@@ -38,7 +39,8 @@ public:
 private:
     struct Particle { float x=0, y=0, vx=0, vy=0, life=0; };
     CrayLdrCraftAudioProcessor& processor;
-    MinecraftLook look;\n    AnimatedGifBackground gifBackground;
+    MinecraftLook look;
+    AnimatedGifBackground gifBackground;
     MinecraftCraftLookAndFeel minecraftLookAndFeel;
     juce::Label title, recipe, status, meterLabel, mixLabel;
     juce::TextButton craftButton{"CRAFT"}, comboButton{"RECIPES"},
