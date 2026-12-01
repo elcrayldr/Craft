@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: false # The plugin builds without external textures; submodule is only needed for local visual testing
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Configure CMake
         run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
