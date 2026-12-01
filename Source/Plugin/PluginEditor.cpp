@@ -14,7 +14,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  wet.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);wet.setTextBoxStyle(juce::Slider::TextBoxBelow,false,64,18);wet.setRange(0,1,0.01);wet.setValue(1);addAndMakeVisible(wet);
  output.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);output.setTextBoxStyle(juce::Slider::TextBoxBelow,false,64,18);output.setRange(-24,12,0.1);output.setValue(0);addAndMakeVisible(output);
  wetLabel.setText("WET",juce::dontSendNotification);outLabel.setText("OUTPUT dB",juce::dontSendNotification);addAndMakeVisible(wetLabel);addAndMakeVisible(outLabel);
- wet.getValueObject().referTo(*processor.apvts.getParameterAsValue("wet"));output.getValueObject().referTo(*processor.apvts.getParameterAsValue("output"));
+ wetAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"wet",wet);outputAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"output",output);
  recipe.setText(processor.getRecipeName(),juce::dontSendNotification);
 }
 void CrayLdrCraftAudioProcessorEditor::drawIngredient(juce::Graphics&g,juce::Rectangle<float>r,craft::Ingredient i,bool dragged){
