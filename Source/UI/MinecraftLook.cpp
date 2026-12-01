@@ -2,7 +2,7 @@
 #include "MinecraftEmbeddedAssets.h"
 bool MinecraftLook::loadFrom(const juce::File& root){
  auto decode=[](const char* encoded){juce::MemoryOutputStream stream;if(juce::Base64::convertFromBase64(stream,encoded))return juce::ImageFileFormat::loadFrom(stream.getData(),stream.getDataSize());return juce::Image();};
- crafting=decode(craft_minecraft_assets::crafting_table);
+ crafting=decode(craft_minecraft_assets::crafting_table);\n if(crafting.isValid()&&crafting.getWidth()>=176&&crafting.getHeight()>=166)crafting=crafting.getClippedImage({0,0,176,166});
  items[1]=decode(craft_minecraft_assets::amethyst_shard);
  items[2]=decode(craft_minecraft_assets::redstone);
  items[3]=decode(craft_minecraft_assets::ender_pearl);
