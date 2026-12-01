@@ -1,4 +1,5 @@
 #pragma once
+// CI verification: DSP and crafting smoke-test suite.
 #include <JuceHeader.h>
 #include <array>
 #include <atomic>
