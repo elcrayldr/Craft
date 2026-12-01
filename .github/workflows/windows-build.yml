@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
     paths: [ 'CMakeLists.txt', 'Source/**', 'tests/**', '.github/workflows/windows-build.yml' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'CMakeLists.txt', 'Source/**', 'tests/**', '.github/workflows/windows-build.yml' ]
 concurrency:
   group: craft-windows-vst3-${{ github.ref }}
   cancel-in-progress: true
