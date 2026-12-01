@@ -56,4 +56,4 @@ cmake --build build --config Release --target CrayLdrCraft_VST3
 
 ## Validation gate
 
-Before release, validate the UI and asset alignment, all DSP modules, recipe behaviour, duplicate ingredients, custom order, host automation, state restoration, mono/stereo, 44.1–192 kHz, stability, CPU use and actual loading/playback in FL Studio 26 and Cubase 13. See docs/PRODUCT_SPEC.md and docs/ROADMAP.md.
+Before release, validate the UI and asset alignment, all DSP modules, recipe behaviour, duplicate ingredients, custom order, host automation, state restoration, mono/stereo, 44.1–192 kHz, stability, CPU use and actual loading/playback in FL Studio 26 and Cubase 13. See docs/PRODUCT_SPEC.md, docs/ROADMAP.md and docs/TEST_PLAN.md.
