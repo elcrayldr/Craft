@@ -43,6 +43,7 @@ private:
     craft::Ingredient hoveredIngredient=craft::Ingredient::none;
     juce::String statusMessage;
     float craftFlash=0.0f;
+    float worldPhase=0.0f;
     bool soundEnabled=true;
     void refreshRecipe();
     void spawnCraftBurst();
