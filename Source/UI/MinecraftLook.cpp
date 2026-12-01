@@ -49,10 +49,10 @@ bool MinecraftLook::loadFrom(const juce::File& root) {
    auto f=blockDir.getChildFile(name+".png");
    return f.existsAsFile()?juce::ImageFileFormat::loadFrom(f):juce::Image();
   };
-  oakLeaves=loadBlock("oak_leaves");
-  oakLog=loadBlock("oak_log");
-  grassSide=loadBlock("grass_block_side");
-  shortGrass=loadBlock("short_grass");
+  auto leaves=loadBlock("oak_leaves"); if(leaves.isValid()) oakLeaves=leaves;
+  auto log=loadBlock("oak_log"); if(log.isValid()) oakLog=log;
+  auto grass=loadBlock("grass_block_side"); if(grass.isValid()) grassSide=grass;
+  auto tuft=loadBlock("short_grass"); if(tuft.isValid()) shortGrass=tuft;
  }
  return crafting.isValid();
 }
