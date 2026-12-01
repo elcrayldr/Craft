@@ -11,8 +11,8 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  title.setText("CRAY LDR CRAFT",juce::dontSendNotification);title.setColour(juce::Label::textColourId,juce::Colours::white);title.setJustificationType(juce::Justification::centred);title.setFont(juce::Font(25.0f,juce::Font::bold));addAndMakeVisible(title);
  recipe.setColour(juce::Label::textColourId,juce::Colour(0xfff0d99b));recipe.setJustificationType(juce::Justification::centred);recipe.setFont(juce::Font(17.0f,juce::Font::bold));addAndMakeVisible(recipe);
  help.setText("DRAG INGREDIENTS INTO THE CRAFTING TABLE  |  ANY SLOT WORKS  |  DUPLICATES ALLOWED",juce::dontSendNotification);help.setColour(juce::Label::textColourId,juce::Colours::white);help.setJustificationType(juce::Justification::centred);addAndMakeVisible(help);
- for(auto*b:{&craftButton,&clearButton,&playButton,&editButton})addAndMakeVisible(*b);
- craftButton.onClick=[this]{processor.applyRecipe();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
+ for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton})addAndMakeVisible(*b);
+ craftButton.onClick=[this]{processor.applyRecipe();bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);meterLabel.setColour(juce::Label::textColourId,juce::Colours::white);meterLabel.setJustificationType(juce::Justification::centredLeft);addAndMakeVisible(meterLabel);recipe.setText(processor.getRecipeName(),juce::dontSendNotification);startTimerHz(20);repaint();};
  clearButton.onClick=[this]{processor.clearGrid();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
  playButton.onClick=[this]{editMode=false;repaint();};editButton.onClick=[this]{editMode=true;repaint();};
  wet.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);wet.setTextBoxStyle(juce::Slider::TextBoxBelow,false,64,18);wet.setRange(0,1,0.01);wet.setValue(1);addAndMakeVisible(wet);
@@ -41,13 +41,14 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics&g){
  if(dragIngredient>0){auto pos=getMouseXYRelative();drawIngredient(g,juce::Rectangle<float>((float)pos.x-45,(float)pos.y-20,90,40),(craft::Ingredient)dragIngredient,true);}
 }
 void CrayLdrCraftAudioProcessorEditor::resized(){
- const int w=getWidth(),h=getHeight();title.setBounds(20,8,w-40,42);craftButton.setBounds(w-330,92,100,30);clearButton.setBounds(w-220,92,85,30);
- playButton.setBounds(48,h-54,86,28);editButton.setBounds(142,h-54,116,28);wet.setBounds(w-230,h-158,88,92);output.setBounds(w-128,h-158,88,92);wetLabel.setBounds(w-230,h-66,88,18);outLabel.setBounds(w-128,h-66,88,18);recipe.setBounds(w-260,370,230,54);help.setBounds(270,h-54,w-550,28);
+ const int w=getWidth(),h=getHeight();title.setBounds(20,8,w-40,42);craftButton.setBounds(w-330,92,100,30);clearButton.setBounds(w-220,92,85,30);bypassButton.setBounds(w-125,92,85,30);
+ playButton.setBounds(48,h-54,86,28);editButton.setBounds(142,h-54,116,28);wet.setBounds(w-230,h-158,88,92);output.setBounds(w-128,h-158,88,92);wetLabel.setBounds(w-230,h-66,88,18);outLabel.setBounds(w-128,h-66,88,18);recipe.setBounds(w-260,370,230,54);help.setBounds(270,h-54,w-650,28);meterLabel.setBounds(270,h-84,w-650,22);
  const int gx=160,gy=140,cell=juce::jlimit(48,72,(w-520)/8);
  for(int i=0;i<9;++i)cells[(size_t)i]={gx+(i%3)*(cell+7),gy+(i/3)*(cell+7),cell,cell};
  const int ix=52,iy=h-185,iw=juce::jmax(300,w-430),cols=5,gap=8,cw=(iw-gap*(cols-1))/cols,ch=40;
  for(int i=0;i<9;++i){int row=i/cols,col=i%cols;inventoryCells[(size_t)i]={ix+col*(cw+gap),iy+row*(ch+6),cw,ch};}
 }
+void CrayLdrCraftAudioProcessorEditor::timerCallback(){auto in=juce::Decibels::gainToDecibels(processor.getInputPeak(),-100.0f);auto out=juce::Decibels::gainToDecibels(processor.getOutputPeak(),-100.0f);meterLabel.setText("IN  "+juce::String(in,1)+" dBFS     OUT  "+juce::String(out,1)+" dBFS",juce::dontSendNotification);}
 void CrayLdrCraftAudioProcessorEditor::mouseDown(const juce::MouseEvent&e){auto p=e.getPosition();for(int i=0;i<9;++i){if(inventoryCells[(size_t)i].contains(p)){dragIngredient=i+1;repaint();return;}if(cells[(size_t)i].contains(p)){dragIngredient=-i-1;return;}}}
 void CrayLdrCraftAudioProcessorEditor::mouseDrag(const juce::MouseEvent&){repaint();}
 void CrayLdrCraftAudioProcessorEditor::mouseUp(const juce::MouseEvent&e){
