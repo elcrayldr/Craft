@@ -43,7 +43,7 @@ void CrayLdrCraftAudioProcessorEditor::refreshModuleAttachments(){
 }
 void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics&g){
  g.fillAll(juce::Colour(0xff171717));g.setColour(juce::Colour(0xff5b432b));g.fillRect(0,0,getWidth(),58);g.setColour(juce::Colour(0xffa77b4c));g.drawRect(getLocalBounds().toFloat().reduced(3),4);
- const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-300)/166.0f);
+ const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-210)/166.0f);
  const float tableX=30.0f,tableY=96.0f,tableW=176.0f*scale,tableH=166.0f*scale;
  look.drawWorkbench(g,{tableX,tableY,tableW,tableH});
  auto slots=processor.getSlots();
@@ -52,10 +52,7 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics&g){
  auto name=craft::recipeFor(slots);if(name=="Echo Chamber")look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::reverb);else if(name=="Slowed + Reverb")look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::pitch);else if(name!="Empty recipe")look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::compressor);
  
  g.setColour(juce::Colours::white);g.setFont(13.0f);g.drawText(editMode?"EDIT CRAFT / MODULE EDITOR":"PLAY MODE / AUDIO EFFECT",620,118,getWidth()-650,22,juce::Justification::centred);
- g.setColour(juce::Colour(0xff30251a));g.fillRoundedRectangle(32.0f,(float)getHeight()-184.0f,(float)getWidth()-64.0f,130.0f,5.0f);
- g.setColour(juce::Colour(0xffc79b61));g.drawRoundedRectangle(32.0f,(float)getHeight()-184.0f,(float)getWidth()-64.0f,130.0f,5.0f,2.0f);
- g.setColour(juce::Colours::white);g.setFont(14.0f);g.drawText("INVENTORY",48,getHeight()-178,180,22,juce::Justification::left);
- for(int i=0;i<9;++i){look.drawSlot(g,inventoryCells[(size_t)i].toFloat());look.drawIngredientIcon(g,inventoryCells[(size_t)i].toFloat().reduced(7),(craft::Ingredient)(i+1));}
+ for(int i=0;i<9;++i)look.drawIngredientIcon(g,inventoryCells[(size_t)i].toFloat().reduced(6),(craft::Ingredient)(i+1));
  if(dragIngredient>0){auto pos=getMouseXYRelative();look.drawIngredientIcon(g,{(float)pos.x-22,(float)pos.y-22,44,44},(craft::Ingredient)dragIngredient);}
  if(editMode){g.setColour(juce::Colour(0xff30251a));g.fillRoundedRectangle(620.0f,205.0f,(float)getWidth()-650.0f,250.0f,5.0f);g.setColour(juce::Colour(0xffc79b61));g.drawRoundedRectangle(620.0f,205.0f,(float)getWidth()-650.0f,250.0f,5.0f,2.0f);}
 }
@@ -64,14 +61,14 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  craftButton.setBounds(w-330,70,95,28);clearButton.setBounds(w-225,70,82,28);bypassButton.setBounds(w-133,70,92,28);
  playButton.setBounds(44,h-42,80,26);editButton.setBounds(132,h-42,110,26);
  help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);recipe.setBounds(620,142,w-650,32);
- wet.setBounds(w-230,h-158,82,82);output.setBounds(w-130,h-158,82,82);wetLabel.setBounds(w-230,h-74,82,18);outLabel.setBounds(w-130,h-74,82,18);
+ const int globalY=editMode?h-158:245;wet.setBounds(w-230,globalY,82,82);output.setBounds(w-130,globalY,82,82);wetLabel.setBounds(w-230,globalY+84,82,18);outLabel.setBounds(w-130,globalY+84,82,18);
  const int actionW=juce::jmax(45,(w-650)/3);moveEarlier.setBounds(625,410,actionW,26);moveLater.setBounds(630+actionW,410,actionW,26);moduleEnabled.setBounds(635+2*actionW,410,actionW+5,26);
  moduleTitle.setBounds(630,210,w-670,26);
- const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-300)/166.0f);
+ const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-210)/166.0f);
  const int sx=30+(int)(30.0f*scale),sy=96+(int)(17.0f*scale),cell=(int)(18.0f*scale);
  for(int i=0;i<9;++i)cells[(size_t)i]={sx+(i%3)*(cell+(int)scale),sy+(i/3)*(cell+(int)scale),cell,cell};
- const int ix=52,iy=h-154,cellW=44,cellH=44,gap=8;
- for(int i=0;i<9;++i){const int row=i/5,col=i%5;inventoryCells[(size_t)i]={ix+col*(cellW+gap),iy+row*(cellH+gap),cellW,cellH};}
+ const int ix=30+(int)(8.0f*scale),iy=96+(int)(84.0f*scale),cellSize=(int)(18.0f*scale);
+ for(int i=0;i<9;++i)inventoryCells[(size_t)i]={ix+i*cellSize,iy,cellSize,cellSize};
  const int labelW=72,sliderX=630+labelW,sliderW=juce::jmax(40,w-sliderX-24),sliderY=246,rowH=32;
  for(int i=0;i<5;++i){moduleLabels[(size_t)i].setBounds(630,sliderY+i*rowH,labelW,rowH);moduleSliders[(size_t)i].setBounds(sliderX,sliderY+i*rowH,sliderW,rowH);}
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setVisible(editMode);moduleLabels[(size_t)i].setVisible(editMode);}
