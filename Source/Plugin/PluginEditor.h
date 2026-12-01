@@ -9,7 +9,8 @@ public:
 private:
  CrayLdrCraftAudioProcessor& processor;MinecraftLook look;
  juce::Label title,recipe,help,meterLabel,moduleTitle;
- juce::TextButton craftButton{"CRAFT"},clearButton{"CLEAR"},playButton{"PLAY"},editButton{"EDIT CRAFT"},bypassButton{"BYPASS"},moveEarlier{"MOVE LEFT"},moveLater{"MOVE RIGHT"};\n juce::ToggleButton moduleEnabled{"MODULE ON"};
+ juce::TextButton craftButton{"CRAFT"},clearButton{"CLEAR"},playButton{"PLAY"},editButton{"EDIT CRAFT"},bypassButton{"BYPASS"},moveEarlier{"MOVE LEFT"},moveLater{"MOVE RIGHT"};
+ juce::ToggleButton moduleEnabled{"MODULE ON"};
  juce::Slider wet,output;
  juce::Label wetLabel,outLabel;
  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> wetAttachment,outputAttachment;
