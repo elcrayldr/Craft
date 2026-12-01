@@ -1,0 +1,24 @@
+# Local Minecraft game assets: do not commit
+Resources/OriginalMinecraft/**
+!Resources/OriginalMinecraft/README.md
+
+# Build outputs
+build/
+cmake-build-*/
+out/
+.vs/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.pch
+*.lib
+*.exp
+*.dll
+*.vst3
+*.zip
+
+# IDE / OS
+.DS_Store
+Thumbs.db
