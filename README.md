@@ -9,7 +9,7 @@ A Windows x64 VST3 audio-effects crafting workstation built with JUCE 8.0.6, C++
 - A large 3×3 crafting-table UI concept with nine ingredient tiles, drag-to-slot placement and click-to-remove.
 - Recipe matching independent of slot position, duplicate ingredient support and row-major custom chains.
 - Nine initial recipes and nine ingredient IDs.
-- Wet/Output and nine grid-slot host parameters, APVTS state save/restore.
+- Wet/Output, host-automatable bypass, live input/output peak readings and nine grid-slot host parameters, APVTS state save/restore.
 - An initial allocation-free DSP prototype for all nine ingredient types, with atomic chain updates and 10 ms Wet/Output smoothing.
 - A local texture loader targeting the original Minecraft crafting-table GUI texture in the pinned asset submodule.
 
