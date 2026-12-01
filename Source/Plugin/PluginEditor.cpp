@@ -12,14 +12,14 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  recipe.setColour(juce::Label::textColourId,juce::Colour(0xfff0d99b));recipe.setJustificationType(juce::Justification::centred);recipe.setFont(juce::Font(17.0f,juce::Font::bold));addAndMakeVisible(recipe);
  help.setText("DRAG INGREDIENTS INTO THE CRAFTING TABLE  |  ANY SLOT WORKS  |  DUPLICATES ALLOWED",juce::dontSendNotification);help.setColour(juce::Label::textColourId,juce::Colours::white);help.setJustificationType(juce::Justification::centred);addAndMakeVisible(help);
  for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton})addAndMakeVisible(*b);
- craftButton.onClick=[this]{processor.applyRecipe();bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);meterLabel.setColour(juce::Label::textColourId,juce::Colours::white);meterLabel.setJustificationType(juce::Justification::centredLeft);addAndMakeVisible(meterLabel);recipe.setText(processor.getRecipeName(),juce::dontSendNotification);startTimerHz(20);repaint();};
+ craftButton.onClick=[this]{processor.applyRecipe();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
  clearButton.onClick=[this]{processor.clearGrid();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
  playButton.onClick=[this]{editMode=false;repaint();};editButton.onClick=[this]{editMode=true;repaint();};
  wet.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);wet.setTextBoxStyle(juce::Slider::TextBoxBelow,false,64,18);wet.setRange(0,1,0.01);wet.setValue(1);addAndMakeVisible(wet);
  output.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);output.setTextBoxStyle(juce::Slider::TextBoxBelow,false,64,18);output.setRange(-24,12,0.1);output.setValue(0);addAndMakeVisible(output);
  wetLabel.setText("WET",juce::dontSendNotification);outLabel.setText("OUTPUT dB",juce::dontSendNotification);addAndMakeVisible(wetLabel);addAndMakeVisible(outLabel);
  wetAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"wet",wet);outputAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"output",output);
- recipe.setText(processor.getRecipeName(),juce::dontSendNotification);
+ bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);meterLabel.setColour(juce::Label::textColourId,juce::Colours::white);meterLabel.setJustificationType(juce::Justification::centredLeft);addAndMakeVisible(meterLabel);recipe.setText(processor.getRecipeName(),juce::dontSendNotification);startTimerHz(20);
 }
 void CrayLdrCraftAudioProcessorEditor::drawIngredient(juce::Graphics&g,juce::Rectangle<float>r,craft::Ingredient i,bool dragged){
  g.setColour(juce::Colour(0xff292929));g.fillRect(r);g.setColour(juce::Colour(0xff777777));g.drawRect(r,2);
@@ -28,8 +28,8 @@ void CrayLdrCraftAudioProcessorEditor::drawIngredient(juce::Graphics&g,juce::Rec
 }
 void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics&g){
  g.fillAll(juce::Colour(0xff171717));g.setColour(juce::Colour(0xff5b432b));g.fillRect(0,0,getWidth(),58);g.setColour(juce::Colour(0xffa77b4c));g.drawRect(getLocalBounds().toFloat().reduced(3),4);
- auto work=juce::Rectangle<float>(35,88,juce::jmin(650.0f,(float)getWidth()*0.62f),390.0f);look.drawWorkbench(g,work);
- g.setColour(juce::Colour(0xff2a2119));g.fillRect(35,490,getWidth()-70,190);
+ auto work=juce::Rectangle<float>(35,88,540.0f,(float)getHeight()-360.0f);look.drawWorkbench(g,work);
+ g.setColour(juce::Colour(0xff2a2119));g.fillRect(35,getHeight()-230,getWidth()-70,150);
  g.setColour(juce::Colours::white);g.setFont(15.0f);g.drawText(editMode?"EDIT CRAFT  /  CHAIN":"CRAFTING TABLE",52,68,280,22,juce::Justification::left);
  auto grid=processor.getSlots();
  for(int i=0;i<9;++i){look.drawSlot(g,cells[(size_t)i].toFloat(),hoverCell==i);auto v=grid[(size_t)i];if(v!=craft::Ingredient::none)drawIngredient(g,cells[(size_t)i].toFloat().reduced(7),v);}
