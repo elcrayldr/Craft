@@ -28,7 +28,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);
  const char* names[5]={"AMOUNT","RATE","TONE","FEEDBACK","MODULE MIX"};
  const char* ids[5]={"amount","rate","tone","feedback","mix"};
- for(int i=0;i<5;++i){moduleLabels[(size_t)i].setText(names[i],juce::dontSendNotification);moduleLabels[(size_t)i].setColour(juce::Label::textColourId,juce::Colours::white);moduleLabels[(size_t)i].setJustificationType(juce::Justification::centred);addAndMakeVisible(moduleLabels[(size_t)i]);auto&s=moduleSliders[(size_t)i];s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);s.setTextBoxStyle(juce::Slider::TextBoxBelow,false,60,17);addAndMakeVisible(s);s.setTooltip(names[i]);}
+ for(int i=0;i<5;++i){moduleLabels[(size_t)i].setText(names[i],juce::dontSendNotification);moduleLabels[(size_t)i].setColour(juce::Label::textColourId,juce::Colours::white);moduleLabels[(size_t)i].setJustificationType(juce::Justification::centred);addAndMakeVisible(moduleLabels[(size_t)i]);auto&s=moduleSliders[(size_t)i];s.setSliderStyle(juce::Slider::LinearHorizontal);s.setTextBoxStyle(juce::Slider::TextBoxRight,false,48,18);addAndMakeVisible(s);s.setTooltip(names[i]);}
  meterLabel.setColour(juce::Label::textColourId,juce::Colours::white);meterLabel.setJustificationType(juce::Justification::centredLeft);addAndMakeVisible(meterLabel);
  recipe.setText(processor.getRecipeName(),juce::dontSendNotification);
  help.setText("DRAG EFFECT ITEMS INTO THE CRAFTING GRID  |  ANY SLOT WORKS  |  DUPLICATES ALLOWED",juce::dontSendNotification);
@@ -44,14 +44,14 @@ void CrayLdrCraftAudioProcessorEditor::refreshModuleAttachments(){
 }
 void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics&g){
  g.fillAll(juce::Colour(0xff171717));g.setColour(juce::Colour(0xff5b432b));g.fillRect(0,0,getWidth(),58);g.setColour(juce::Colour(0xffa77b4c));g.drawRect(getLocalBounds().toFloat().reduced(3),4);
- const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-210)/166.0f);
+ const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-300)/166.0f);
  const float tableX=30.0f,tableY=96.0f,tableW=176.0f*scale,tableH=166.0f*scale;
  look.drawWorkbench(g,{tableX,tableY,tableW,tableH});
  auto slots=processor.getSlots();
  for(int i=0;i<9;++i){if(hoverCell==i||selectedSlot==i&&editMode){g.setColour(juce::Colours::white.withAlpha(0.35f));g.fillRect(cells[(size_t)i].toFloat());}auto id=slots[(size_t)i];if(id!=craft::Ingredient::none)look.drawIngredientIcon(g,cells[(size_t)i].toFloat().reduced(8),id);}
  auto result=juce::Rectangle<float>(tableX+124.0f*scale,tableY+35.0f*scale,18.0f*scale,18.0f*scale);
  auto name=craft::recipeFor(slots);if(name=="Echo Chamber")look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::reverb);else if(name=="Slowed + Reverb")look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::pitch);else if(name!="Empty recipe")look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::compressor);
- g.setColour(juce::Colour(0xfff0d99b));g.setFont(juce::Font(15.0f,juce::Font::bold));g.drawFittedText(name,juce::Rectangle<int>(620,150,getWidth()-650,60),juce::Justification::centred,2);
+ 
  g.setColour(juce::Colours::white);g.setFont(13.0f);g.drawText(editMode?"EDIT CRAFT / MODULE EDITOR":"PLAY MODE / AUDIO EFFECT",620,118,getWidth()-650,22,juce::Justification::centred);
  g.setColour(juce::Colour(0xff30251a));g.fillRoundedRectangle(32.0f,(float)getHeight()-184.0f,(float)getWidth()-64.0f,130.0f,5.0f);
  g.setColour(juce::Colour(0xffc79b61));g.drawRoundedRectangle(32.0f,(float)getHeight()-184.0f,(float)getWidth()-64.0f,130.0f,5.0f,2.0f);
@@ -64,15 +64,15 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  const int w=getWidth(),h=getHeight();title.setBounds(20,8,w-40,42);
  craftButton.setBounds(w-330,70,95,28);clearButton.setBounds(w-225,70,82,28);bypassButton.setBounds(w-133,70,92,28);
  playButton.setBounds(44,h-42,80,26);editButton.setBounds(132,h-42,110,26);
- help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);
- wet.setBounds(w-220,245,88,92);output.setBounds(w-120,245,88,92);wetLabel.setBounds(w-220,337,88,18);outLabel.setBounds(w-120,337,88,18);
+ help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);recipe.setBounds(620,145,w-650,54);
+ wet.setBounds(w-230,h-158,82,82);output.setBounds(w-130,h-158,82,82);wetLabel.setBounds(w-230,h-74,82,18);outLabel.setBounds(w-130,h-74,82,18);
  moveEarlier.setBounds(640,410,100,26);moveLater.setBounds(750,410,100,26);moduleEnabled.setBounds(865,410,140,26);
  moduleTitle.setBounds(630,210,w-670,26);
- const int gx=0,gy=0;const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-210)/166.0f);
+ const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-300)/166.0f);
  const int sx=30+(int)(30.0f*scale),sy=96+(int)(17.0f*scale),cell=(int)(18.0f*scale);
  for(int i=0;i<9;++i)cells[(size_t)i]={sx+(i%3)*(cell+(int)scale),sy+(i/3)*(cell+(int)scale),cell,cell};
  const int ix=52,iy=h-146,cellW=54,cellH=54,gap=12;
- for(int i=0;i<9;++i){int row=i/9,col=i%9;inventoryCells[(size_t)i]={ix+col*(cellW+gap),iy+row*(cellH+gap),cellW,cellH};}
+ for(int i=0;i<9;++i){int row=0,col=i;inventoryCells[(size_t)i]={ix+col*(cellW+gap),iy+row*(cellH+gap),cellW,cellH};}
  const int sliderX=635,sliderY=255,sliderW=juce::jmax(65,(w-690)/5);
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setBounds(sliderX+i*sliderW,sliderY,sliderW,100);moduleLabels[(size_t)i].setBounds(sliderX+i*sliderW,sliderY+100,sliderW,18);}
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setVisible(editMode);moduleLabels[(size_t)i].setVisible(editMode);}
@@ -89,5 +89,5 @@ void CrayLdrCraftAudioProcessorEditor::mouseUp(const juce::MouseEvent&e){
 }
 void CrayLdrCraftAudioProcessorEditor::mouseMove(const juce::MouseEvent&e){
  int next=-1;for(int i=0;i<9;++i)if(cells[(size_t)i].contains(e.getPosition()))next=i;
- if(next!=hoverCell){hoverCell=next;if(next>=0)help.setText("CRAFTING SLOT "+juce::String(next+1)+"  |  CLICK TO SELECT / DRAG TO MOVE",juce::dontSendNotification);repaint();}
+ if(next!=hoverCell){hoverCell=next;if(next>=0)help.setText("CRAFTING SLOT "+juce::String(next+1)+"  |  CLICK TO SELECT / DRAG TO MOVE",juce::dontSendNotification);else{for(int i=0;i<9;++i)if(inventoryCells[(size_t)i].contains(e.getPosition())){help.setText("INGREDIENT: "+craft::ingredientName((craft::Ingredient)(i+1)),juce::dontSendNotification);break;}}repaint();}
 }
