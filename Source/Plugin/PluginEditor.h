@@ -50,7 +50,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
     std::array<juce::Rectangle<int>,9> cells{}, inventoryCells{};
     std::array<Particle,24> particles{};
-    int dragIngredient=0, hoverCell=-1, hoverInventory=-1, previousCombo=-1;
+    int dragIngredient=0, hoverCell=-1, hoverInventory=-1;
     craft::Ingredient hoveredIngredient=craft::Ingredient::none;
     craft::Ingredient selectedIngredient=craft::Ingredient::none;
     bool hoveringResult=false;
