@@ -50,7 +50,7 @@ void CraftEngine::processModule(float& x,ModuleState& s,craft::Ingredient type,c
  }
  case craft::Ingredient::distortion:y=std::tanh(x*juce::jmap(amount,1.0f,18.0f));break;
  case craft::Ingredient::saturation:{const float z=std::tanh(x*juce::jmap(amount,1.0f,7.0f));y=z/(1.0f+0.12f*std::abs(z));break;}
- case craft::Ingredient::noise:{const float noise=nextNoise(s),cutoff=juce::jmap(tone,500.0f,14000.0f),a=std::exp(-2*pi*cutoff/(float)sr);s.filter=(1-a)*noise+a*s.filter;y=x+s.filter*(amount*0.035f);break;}
+ case craft::Ingredient::noise:{const float noise=nextNoise(s),cutoff=juce::jmap(tone,500.0f,14000.0f),a=std::exp(-2*pi*cutoff/(float)sr);s.filter=(1-a)*noise+a*s.filter;y=x+s.filter*(amount*0.10f);break;}
  case craft::Ingredient::compressor:{const float attack=std::exp(-1.0f/(0.008f*(float)sr)),release=std::exp(-1.0f/(0.12f*(float)sr)),level=std::abs(x);s.envelope=level>s.envelope?attack*s.envelope+(1-attack)*level:release*s.envelope+(1-release)*level;const float threshold=juce::jmap(amount,0.8f,0.12f),ratio=juce::jmap(tone,1.5f,8.0f),db=juce::Decibels::gainToDecibels(s.envelope+1e-9f),over=db-juce::Decibels::gainToDecibels(threshold),reduction=over>0?over*(1-1/ratio):0;y=x*juce::Decibels::decibelsToGain(-reduction);break;}
  default:break;
  }
