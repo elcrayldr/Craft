@@ -2,25 +2,51 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 #include "../UI/MinecraftLook.h"
-class CrayLdrCraftAudioProcessorEditor final:public juce::AudioProcessorEditor,private juce::Timer{
+
+class MinecraftCraftLookAndFeel final : public juce::LookAndFeel_V4 {
 public:
- explicit CrayLdrCraftAudioProcessorEditor(CrayLdrCraftAudioProcessor&);
- void paint(juce::Graphics&)override;void resized()override;
+    void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour&,
+                              bool isMouseOver, bool isButtonDown) override;
+    void drawButtonText(juce::Graphics&, juce::TextButton&, bool, bool) override;
+    void drawRotarySlider(juce::Graphics&, int, int, int, int, float, float, float,
+                          juce::Slider&) override;
+};
+
+class CrayLdrCraftAudioProcessorEditor final : public juce::AudioProcessorEditor,
+                                               private juce::Timer {
+public:
+    explicit CrayLdrCraftAudioProcessorEditor(CrayLdrCraftAudioProcessor&);
+    ~CrayLdrCraftAudioProcessorEditor() override;
+    void paint(juce::Graphics&) override;
+    void resized() override;
+    void mouseDown(const juce::MouseEvent&) override;
+    void mouseDrag(const juce::MouseEvent&) override;
+    void mouseUp(const juce::MouseEvent&) override;
+    void mouseMove(const juce::MouseEvent&) override;
+    void mouseExit(const juce::MouseEvent&) override;
+
 private:
- CrayLdrCraftAudioProcessor& processor;MinecraftLook look;
- juce::Label title,recipe,help,meterLabel,moduleTitle;
- juce::TextButton craftButton{"CRAFT"},clearButton{"CLEAR"},playButton{"PLAY"},editButton{"EDIT CRAFT"},bypassButton{"BYPASS"},moveEarlier{"MOVE LEFT"},moveLater{"MOVE RIGHT"};
- juce::ToggleButton moduleEnabled{"MODULE ON"};
- juce::Slider wet,output;
- juce::Label wetLabel,outLabel;
- std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> wetAttachment,outputAttachment;
- std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment,moduleEnabledAttachment;
- std::array<juce::Slider,5> moduleSliders;
- std::array<juce::Label,5> moduleLabels;
- std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>,5> moduleAttachments;
- std::array<juce::Rectangle<int>,9> cells{},inventoryCells{};
- int dragIngredient=0,hoverCell=-1,hoverInventory=-1,selectedSlot=0;bool editMode=false;
- void refreshModuleAttachments();
- void timerCallback()override;void mouseDown(const juce::MouseEvent&)override;void mouseDrag(const juce::MouseEvent&)override;void mouseUp(const juce::MouseEvent&)override;void mouseMove(const juce::MouseEvent&)override;
- JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CrayLdrCraftAudioProcessorEditor)
+    struct Particle { float x=0, y=0, vx=0, vy=0, life=0; };
+    CrayLdrCraftAudioProcessor& processor;
+    MinecraftLook look;
+    MinecraftCraftLookAndFeel minecraftLookAndFeel;
+    juce::Label title, recipe, status, meterLabel, mixLabel;
+    juce::TextButton craftButton{"CRAFT"}, comboButton{"RANDOM COMBO"},
+                     clearButton{"CLEAR"}, bypassButton{"BYPASS"},
+                     soundButton{"SOUND ON"};
+    juce::Slider wet;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> wetAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttachment;
+    std::array<juce::Rectangle<int>,9> cells{}, inventoryCells{};
+    std::array<Particle,24> particles{};
+    int dragIngredient=0, hoverCell=-1, hoverInventory=-1, previousCombo=-1;
+    craft::Ingredient hoveredIngredient=craft::Ingredient::none;
+    juce::String statusMessage;
+    float craftFlash=0.0f;
+    bool soundEnabled=true;
+    void refreshRecipe();
+    void spawnCraftBurst();
+    void playUiSound(int type);
+    void timerCallback() override;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CrayLdrCraftAudioProcessorEditor)
 };
