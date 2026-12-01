@@ -1,40 +1,26 @@
 # CRAY LDR CRAFT
 
-A personal-use audio effects crafting VST3 for Windows, built with JUCE 8.0.6, C++17 and CMake.
+A Windows x64 VST3 audio-effects crafting workstation built with JUCE 8.0.6, C++17 and CMake.
 
-## Project status
-**Stage:** specification and repository bootstrap. No compiled plugin or DSP implementation is claimed yet.
+## Current implementation status
 
-## Core concept
-A Minecraft-native visual experience used as an audio-effects crafting interface:
-- Classic Minecraft inventory layout and 3x3 crafting table.
-- Drag-and-drop audio-effect ingredients into any of the nine crafting slots.
-- Recipe recognition independent of slot position.
-- Instant Craft applies a curated recipe preset; Edit Craft opens the generated DSP chain.
-- Play and Crafting screens.
-- Designed for individual tracks and the master bus.
+**Source foundation committed. Not yet compiled or validated in a DAW.** The repository now contains:
+- JUCE/CMake VST3 project configuration and a Windows GitHub Actions build workflow.
+- A large 3×3 crafting-table UI concept with nine ingredient tiles, drag-to-slot placement and click-to-remove.
+- Recipe matching independent of slot position, duplicate ingredient support and row-major custom chains.
+- Nine initial recipes and nine ingredient IDs.
+- Wet/Output and nine grid-slot host parameters, APVTS state save/restore.
+- An initial allocation-free DSP prototype for all nine ingredient types, with atomic chain updates and 10 ms Wet/Output smoothing.
+- A local texture loader targeting the original Minecraft crafting-table GUI texture in the pinned asset submodule.
 
-## Important asset boundary
-The intended private build may use genuine Minecraft game assets supplied locally by the owner. This public repository must not contain Minecraft-owned textures, sprites, fonts, sounds, extracted game files, or downloaded Google Images copies unless the relevant rights and permissions explicitly allow redistribution.
+The DSP algorithms are **prototypes**, not finished commercial-grade effects. Pitch shifting, reverb, chorus, per-module controls, recipe-specific preset tuning and full Play/Edit Craft screens still need engineering and listening tests. A successful CI build will not prove correct behaviour in FL Studio or Cubase.
 
-Google Images is a discovery tool, not a licence.
+## Main interaction
 
-The source tree separates local-only assets at Resources/OriginalMinecraft/ from project-generated resources at Resources/Generated/. The local-only directory is ignored by Git.
-
-Do not commit, push, attach to releases, or distribute a build containing Minecraft assets without confirming applicable permissions. Making a repository private later does not erase public clones, caches, forks, or previous downloads.
-
-## Initial ingredient set
-1. Pitch
-2. Filter
-3. Reverb
-4. Delay
-5. Chorus
-6. Distortion
-7. Saturation
-8. Noise
-9. Compressor
+The crafting table is the primary interface. Drag Pitch, Filter, Reverb, Delay, Chorus, Distortion, Saturation, Noise or Compressor from the inventory into any of the nine cells. Drop position does not affect recipe recognition. Duplicate ingredients are allowed. Removing a cell updates the chain. Unmatched combinations become a custom chain in row-major order.
 
 ## Initial recipes
+
 | Ingredients | Result |
 |---|---|
 | Delay + Reverb | Echo Chamber |
@@ -47,31 +33,27 @@ Do not commit, push, attach to releases, or distribute a build containing Minecr
 | Distortion + Noise | Wasteland |
 | Filter + Distortion | Old Radio |
 
-Recipes are recognized regardless of positions in the 3x3 grid. Duplicate ingredients are allowed. Unknown combinations produce a custom chain in row-major order (left-to-right, top-to-bottom).
+## Minecraft resources
 
-## Audio-engine requirements
-- Real DSP for every ingredient; no visual-only processing.
-- Mono and stereo support; 44.1–192 kHz.
-- Correct host latency reporting where applicable.
-- Parameter smoothing and click-free transitions.
-- No allocation, disk I/O, blocking mutexes, or GUI work in the audio callback.
-- Robust handling of denormals and non-finite values.
-- Host automation and complete state save/restore.
-- Shared DSP engine between Instant Craft and Edit Craft.
+The repository links the community-maintained Minecraft default-assets snapshot as a Git submodule at Resources/MinecraftAssets, pinned to commit 159720f848e04efb7cead0b5040e027624ae3f08. The GUI loader looks for assets/minecraft/textures/gui/container/crafting_table.png. Clone with:
 
-## UI requirements
-- Pixel-art rendering with nearest-neighbour scaling.
-- Genuine Minecraft assets only in the owner's local build, subject to applicable rights.
-- Resizable JUCE interface; initial target 1100x760.
-- Inventory, crafting grid, result slot, tooltips, ingredient drag/drop, Play and Crafting screens.
-- No 3D engine or WebView for the first version.
+```powershell
+git clone --recurse-submodules https://github.com/elcrayldr/Craft.git
+```
 
-## Build target
-- Windows x64 VST3; JUCE 8.0.6; C++17; CMake.
-- FL Studio 26 and Cubase 13 compatibility targets.
+The submodule pointer is not a copy of the assets into this repository. Do not redistribute textures or a texture-containing binary unless the relevant permissions allow it. The external asset repository states that it is not official or endorsed by Mojang.
+
+## Build
+
+Requirements: Windows 10/11 x64, Visual Studio 2022 C++ workload, CMake 3.22+, Git with submodule support, internet access for the JUCE 8.0.6 FetchContent checkout.
+
+```powershell
+git clone --recurse-submodules https://github.com/elcrayldr/Craft.git
+cd Craft
+cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target CrayLdrCraft_VST3
+```
 
 ## Validation gate
-A successful compile is not sufficient. Validate DSP behaviour, recipe matching, drag/drop, duplicate ingredients, custom-chain order, parameter automation, state restoration, mono/stereo, sample rates, stability, and actual loading/operation in FL Studio 26 and Cubase 13.
 
-## Repository layout target
-Source/Audio, Source/DSP, Source/Crafting, Source/Recipes, Source/State, Source/Plugin, Source/UI, Resources/Generated, Resources/OriginalMinecraft (local-only), Tests, cmake.
+Before release, validate the UI and asset alignment, all DSP modules, recipe behaviour, duplicate ingredients, custom order, host automation, state restoration, mono/stereo, 44.1–192 kHz, stability, CPU use and actual loading/playback in FL Studio 26 and Cubase 13. See docs/PRODUCT_SPEC.md and docs/ROADMAP.md.
