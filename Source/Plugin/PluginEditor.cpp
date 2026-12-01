@@ -13,7 +13,8 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  recipe.setColour(juce::Label::textColourId,juce::Colour(0xfff0d99b));recipe.setJustificationType(juce::Justification::centred);recipe.setFont(juce::Font(17.0f,juce::Font::bold));addAndMakeVisible(recipe);
  help.setColour(juce::Label::textColourId,juce::Colours::white);help.setJustificationType(juce::Justification::centred);addAndMakeVisible(help);
  moduleTitle.setColour(juce::Label::textColourId,juce::Colour(0xfff0d99b));moduleTitle.setJustificationType(juce::Justification::centred);moduleTitle.setFont(juce::Font(15.0f,juce::Font::bold));addAndMakeVisible(moduleTitle);
- for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton,&moveEarlier,&moveLater})addAndMakeVisible(*b);\n addAndMakeVisible(moduleEnabled);
+ for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton,&moveEarlier,&moveLater})addAndMakeVisible(*b);
+ addAndMakeVisible(moduleEnabled);
  craftButton.onClick=[this]{processor.applyRecipe();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
  clearButton.onClick=[this]{processor.clearGrid();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);selectedSlot=0;repaint();};
  playButton.onClick=[this]{editMode=false;help.setText("PLAY MODE  |  CRAFT A RECIPE, THEN PROCESS AUDIO THROUGH ITS EFFECT CHAIN",juce::dontSendNotification);resized();repaint();};
