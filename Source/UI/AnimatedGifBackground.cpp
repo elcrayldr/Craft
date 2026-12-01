@@ -142,8 +142,7 @@ void AnimatedGifBackground::draw(juce::Graphics& g, juce::Rectangle<float> area)
     g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
     g.drawImageWithin(frames[(size_t) frameIndex].image, area.getX(), area.getY(),
                       (int) area.getWidth(), (int) area.getHeight(),
-                      juce::RectanglePlacement(juce::RectanglePlacement::centred
-                          | juce::RectanglePlacement::onlyReduceInSize));
+                      juce::RectanglePlacement::fillDestination);
     // Slight dark veil increases contrast without obscuring the animated scene.
     g.setColour(juce::Colour(0xff08111c).withAlpha(0.17f));
     g.fillRect(area);
