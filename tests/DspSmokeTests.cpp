@@ -4,7 +4,7 @@
 #include <cmath>
 #include <array>
 #include <algorithm>
-int main(){
+int runDspSmokeTests(){
  using craft::Ingredient;
  int failures=0;
  const std::array<Ingredient,9> types{{Ingredient::pitch,Ingredient::filter,Ingredient::reverb,Ingredient::delay,Ingredient::chorus,Ingredient::distortion,Ingredient::saturation,Ingredient::noise,Ingredient::compressor}};
@@ -15,7 +15,7 @@ int main(){
    CraftEngine::ModuleParams p;p.amount=0.72f;p.rate=0.42f;p.tone=0.68f;p.feedback=0.45f;p.mix=0.85f;p.enabled=true;engine->setModuleParams(0,p);
    juce::AudioBuffer<float> audio(2,4096);
    for(int ch=0;ch<2;++ch)for(int i=0;i<audio.getNumSamples();++i)audio.setSample(ch,i,0.12f*std::sin(2.0*juce::MathConstants<double>::pi*220.0*(double)i/sr));
-   juce::MidiBuffer midi;engine->process(audio);
+   engine->process(audio);
    for(int ch=0;ch<2;++ch)for(int i=0;i<audio.getNumSamples();++i)if(!std::isfinite(audio.getSample(ch,i))){std::cerr<<"Non-finite DSP output at "<<sr<<" Hz, ingredient "<<(int)type<<"\n";++failures;ch=2;break;}
   }
  }
