@@ -21,6 +21,10 @@ bool MinecraftLook::loadFrom(const juce::File& root) {
  items[7]=decode(craft_minecraft_assets::glowstone_dust);
  items[8]=decode(craft_minecraft_assets::gunpowder);
  items[9]=decode(craft_minecraft_assets::repeater);
+ oakLeaves=decode(craft_minecraft_assets::oak_leaves);
+ oakLog=decode(craft_minecraft_assets::oak_log);
+ grassSide=decode(craft_minecraft_assets::grass_block_side);
+ shortGrass=decode(craft_minecraft_assets::short_grass);
 
  if(root.isDirectory()) {
   auto gui=root.getChildFile("assets/minecraft/textures/gui/container/crafting_table.png");
