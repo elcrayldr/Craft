@@ -21,7 +21,7 @@
 - [x] Windows CI workflow builds VST3 and executes tests
 
 ## Final local validation
-- [ ] Compile the latest commit on Windows (CI performs this automatically on push)
+- [x] Windows x64 VST3 compiled successfully in GitHub Actions (run 46637020335; build and CTest passed)
 - [ ] Install the resulting VST3 and scan in FL Studio 26
 - [ ] Install the resulting VST3 and scan in Cubase 13
 - [ ] Verify save/reopen, automation, mono/stereo and long playback in both hosts
