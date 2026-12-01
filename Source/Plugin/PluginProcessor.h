@@ -15,6 +15,7 @@ public:
  void getStateInformation(juce::MemoryBlock&)override;void setStateInformation(const void*,int)override;
  juce::AudioProcessorValueTreeState apvts;
  float getInputPeak()const{return inputPeak.load(std::memory_order_relaxed);}float getOutputPeak()const{return outputPeak.load(std::memory_order_relaxed);}
+ juce::String getRecipeName()const{return craft::recipeFor(getSlots());}
  std::array<craft::Ingredient,9> getSlots()const;void setSlot(int,craft::Ingredient);void clearGrid();void applyRecipe();
 private:
  static juce::AudioProcessorValueTreeState::ParameterLayout createParams();CraftEngine engine;std::atomic<float> inputPeak{0.0f},outputPeak{0.0f};
