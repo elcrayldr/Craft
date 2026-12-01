@@ -22,6 +22,10 @@ public:
 private:
  static juce::AudioProcessorValueTreeState::ParameterLayout createParams();
  void publishEngineState() noexcept;
- CraftEngine engine;std::atomic<float> inputPeak{0.0f},outputPeak{0.0f};
+ CraftEngine engine;
+ std::array<std::atomic<float>*,9> slotRaw{};
+ std::array<std::array<std::atomic<float>*,6>,9> moduleRaw{};
+ std::atomic<float>* wetRaw=nullptr;std::atomic<float>* outputRaw=nullptr;std::atomic<float>* bypassRaw=nullptr;
+ std::atomic<float> inputPeak{0.0f},outputPeak{0.0f};
  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CrayLdrCraftAudioProcessor)
 };
