@@ -18,7 +18,7 @@ juce::String ingredientDescription(craft::Ingredient id) {
         case craft::Ingredient::chorus: return "Modulated delay chorus. Rate: 0.08–4.5 Hz; depth: 2–18 ms. Adds movement and stereo modulation.";
         case craft::Ingredient::distortion: return "Harder tanh waveshaping with 1x–18x drive. Adds strong upper harmonics and clipping.";
         case craft::Ingredient::saturation: return "Softer tanh saturation with 1x–7x drive and additional soft limiting.";
-        case craft::Ingredient::noise: return "Adds filtered pseudo-white noise, mixed at up to 3.5% of signal amplitude.";
+        case craft::Ingredient::noise: return "Adds filtered pseudo-white noise, mixed at up to 10% of signal amplitude.";
         case craft::Ingredient::compressor: return "Peak-envelope compressor. Fixed 8 ms attack / 120 ms release; threshold and ratio vary with Amount and Tone.";
         default: return "Select an ingredient to inspect its processing behaviour.";
     }
