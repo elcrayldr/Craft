@@ -16,7 +16,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton,&moveEarlier,&moveLater})addAndMakeVisible(*b);
  addAndMakeVisible(moduleEnabled);
  craftButton.onClick=[this]{processor.applyRecipe();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
- clearButton.onClick=[this]{processor.clearGrid();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);selectedSlot=0;repaint();};
+ clearButton.onClick=[this]{processor.clearGrid();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);selectedSlot=0;refreshModuleAttachments();repaint();};
  playButton.onClick=[this]{editMode=false;help.setText("PLAY MODE  |  CRAFT A RECIPE, THEN PROCESS AUDIO THROUGH ITS EFFECT CHAIN",juce::dontSendNotification);resized();repaint();};
  editButton.onClick=[this]{editMode=true;help.setText("EDIT CRAFT  |  SELECT A FILLED SLOT TO EDIT ITS EFFECT PARAMETERS",juce::dontSendNotification);refreshModuleAttachments();resized();repaint();};
  moveEarlier.onClick=[this]{if(selectedSlot>0){processor.moveSlot(selectedSlot,selectedSlot-1);--selectedSlot;refreshModuleAttachments();repaint();}};
@@ -78,7 +78,7 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  moduleTitle.setVisible(editMode);moveEarlier.setVisible(editMode);moveLater.setVisible(editMode);moduleEnabled.setVisible(editMode);
 }
 void CrayLdrCraftAudioProcessorEditor::timerCallback(){auto in=juce::Decibels::gainToDecibels(processor.getInputPeak(),-100.0f);auto out=juce::Decibels::gainToDecibels(processor.getOutputPeak(),-100.0f);meterLabel.setText("IN  "+juce::String(in,1)+" dBFS     OUT  "+juce::String(out,1)+" dBFS",juce::dontSendNotification);}
-void CrayLdrCraftAudioProcessorEditor::mouseDown(const juce::MouseEvent&e){auto p=e.getPosition();for(int i=0;i<9;++i){if(inventoryCells[(size_t)i].contains(p)){dragIngredient=i+1;repaint();return;}if(cells[(size_t)i].contains(p)){selectedSlot=i;if(processor.getSlots()[(size_t)i]!=craft::Ingredient::none){refreshModuleAttachments();}dragIngredient=-i-1;repaint();return;}}}
+void CrayLdrCraftAudioProcessorEditor::mouseDown(const juce::MouseEvent&e){auto p=e.getPosition();for(int i=0;i<9;++i){if(inventoryCells[(size_t)i].contains(p)){dragIngredient=i+1;repaint();return;}if(cells[(size_t)i].contains(p)){selectedSlot=i;refreshModuleAttachments();dragIngredient=-i-1;repaint();return;}}}
 void CrayLdrCraftAudioProcessorEditor::mouseDrag(const juce::MouseEvent&){repaint();}
 void CrayLdrCraftAudioProcessorEditor::mouseUp(const juce::MouseEvent&e){
  auto p=e.getPosition();
