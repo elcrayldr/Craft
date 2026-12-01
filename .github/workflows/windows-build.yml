@@ -1,9 +1,9 @@
-name: Windows VST3 build
+name: Windows VST3 build and tests
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
-    paths: [ 'CMakeLists.txt', 'Source/**', '.github/workflows/windows-build.yml' ]
+    paths: [ 'CMakeLists.txt', 'Source/**', 'tests/**', '.github/workflows/windows-build.yml' ]
 concurrency:
   group: craft-windows-vst3-${{ github.ref }}
   cancel-in-progress: true
@@ -13,12 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: false # The plugin builds without external textures; submodule is only needed for local visual testing
+          submodules: false
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Configure CMake
         run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
-      - name: Build VST3
-        run: cmake --build build --config Release --target CrayLdrCraft_VST3
+      - name: Build VST3 and recipe tests
+        run: cmake --build build --config Release --target CrayLdrCraft_VST3 CrayLdrCraftTests
+      - name: Run recipe tests
+        run: ctest --test-dir build -C Release --output-on-failure
       - name: Upload VST3 artifact
         uses: actions/upload-artifact@v4
         with:
