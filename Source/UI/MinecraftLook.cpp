@@ -30,7 +30,8 @@ void MinecraftLook::drawWorkbench(juce::Graphics&g,juce::Rectangle<float>r)const
  g.setColour(juce::Colour(0xffeeeeee));g.drawLine(r.getX()+2,r.getY()+2,r.getRight()-2,r.getY()+2,3);
 }
 void MinecraftLook::drawSlot(juce::Graphics&g,juce::Rectangle<float>r,bool selected)const{
- g.setColour(juce::Colour(0xff373737));g.fillRect(r);g.setColour(juce::Colour(0xff8b8b8b));g.fillRect(r.reduced(2));g.setColour(juce::Colour(0xff555555));g.fillRect(r.reduced(4));
+ if(slot.isValid()){g.setImageResamplingQuality(juce::Graphics::lowResamplingQuality);g.drawImageWithin(slot,(int)r.getX(),(int)r.getY(),(int)r.getWidth(),(int)r.getHeight(),juce::RectanglePlacement::centred);}
+ else{g.setColour(juce::Colour(0xff373737));g.fillRect(r);g.setColour(juce::Colour(0xff8b8b8b));g.fillRect(r.reduced(2));g.setColour(juce::Colour(0xff555555));g.fillRect(r.reduced(4));}
  if(selected){g.setColour(juce::Colours::white);g.drawRect(r,2.0f);}
 }
 void MinecraftLook::drawIngredientIcon(juce::Graphics&g,juce::Rectangle<float>r,craft::Ingredient ingredient)const{
