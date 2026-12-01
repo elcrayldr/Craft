@@ -63,8 +63,10 @@ void AnimatedGifBackground::appendFrame(const GIF_WHDR& h) {
 
     const int sourceWidth = (int) h.xdim;
     const int sourceHeight = (int) h.ydim;
-    const int targetWidth = juce::jmin(480, sourceWidth);
-    const int targetHeight = juce::jmax(1, (int) std::lround((double) sourceHeight * targetWidth / sourceWidth));
+    // Keep the GIF's native pixel dimensions. Scaling is handled only at draw time,
+    // and only when the editor is smaller than the source image.
+    const int targetWidth = sourceWidth;
+    const int targetHeight = sourceHeight;
 
     if (!canvas.isValid())
         canvas = juce::Image(juce::Image::ARGB, targetWidth, targetHeight, true);
@@ -140,7 +142,8 @@ void AnimatedGifBackground::draw(juce::Graphics& g, juce::Rectangle<float> area)
     g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
     g.drawImageWithin(frames[(size_t) frameIndex].image, area.getX(), area.getY(),
                       (int) area.getWidth(), (int) area.getHeight(),
-                      juce::RectanglePlacement::centred);
+                      juce::RectanglePlacement(juce::RectanglePlacement::centred
+                          | juce::RectanglePlacement::onlyReduceInSize));
     // Slight dark veil increases contrast without obscuring the animated scene.
     g.setColour(juce::Colour(0xff08111c).withAlpha(0.17f));
     g.fillRect(area);
