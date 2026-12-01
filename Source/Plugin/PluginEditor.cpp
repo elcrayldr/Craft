@@ -289,7 +289,7 @@ void CrayLdrCraftAudioProcessorEditor::spawnCraftBurst() {
     repaint();
 }
 void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
-    look.drawIdleLandscape(g,getLocalBounds().toFloat(),worldPhase);
+    gifBackground.draw(g,getLocalBounds().toFloat());
     // Translucent pixel panels keep controls readable while leaving the world visible.
     g.setColour(juce::Colour(0xff14283b).withAlpha(0.68f)); g.fillRect(0,0,getWidth(),62);
     g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(0,62,getWidth(),5);
