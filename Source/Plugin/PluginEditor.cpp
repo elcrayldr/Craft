@@ -27,7 +27,6 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  wetAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"wet",wet);outputAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"output",output);
  bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);
  const char* names[5]={"AMOUNT","RATE","TONE","FEEDBACK","MODULE MIX"};
- const char* ids[5]={"amount","rate","tone","feedback","mix"};
  for(int i=0;i<5;++i){moduleLabels[(size_t)i].setText(names[i],juce::dontSendNotification);moduleLabels[(size_t)i].setColour(juce::Label::textColourId,juce::Colours::white);moduleLabels[(size_t)i].setJustificationType(juce::Justification::centred);addAndMakeVisible(moduleLabels[(size_t)i]);auto&s=moduleSliders[(size_t)i];s.setSliderStyle(juce::Slider::LinearHorizontal);s.setTextBoxStyle(juce::Slider::TextBoxRight,false,48,18);addAndMakeVisible(s);s.setTooltip(names[i]);}
  meterLabel.setColour(juce::Label::textColourId,juce::Colours::white);meterLabel.setJustificationType(juce::Justification::centredLeft);addAndMakeVisible(meterLabel);
  recipe.setText(processor.getRecipeName(),juce::dontSendNotification);
@@ -66,15 +65,15 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  playButton.setBounds(44,h-42,80,26);editButton.setBounds(132,h-42,110,26);
  help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);recipe.setBounds(620,145,w-650,54);
  wet.setBounds(w-230,h-158,82,82);output.setBounds(w-130,h-158,82,82);wetLabel.setBounds(w-230,h-74,82,18);outLabel.setBounds(w-130,h-74,82,18);
- moveEarlier.setBounds(640,410,100,26);moveLater.setBounds(750,410,100,26);moduleEnabled.setBounds(865,410,140,26);
+ const int actionW=juce::jmax(45,(w-650)/3);moveEarlier.setBounds(625,410,actionW,26);moveLater.setBounds(630+actionW,410,actionW,26);moduleEnabled.setBounds(635+2*actionW,410,actionW+5,26);
  moduleTitle.setBounds(630,210,w-670,26);
  const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-300)/166.0f);
  const int sx=30+(int)(30.0f*scale),sy=96+(int)(17.0f*scale),cell=(int)(18.0f*scale);
  for(int i=0;i<9;++i)cells[(size_t)i]={sx+(i%3)*(cell+(int)scale),sy+(i/3)*(cell+(int)scale),cell,cell};
  const int ix=52,iy=h-146,cellW=54,cellH=54,gap=12;
- for(int i=0;i<9;++i){int row=0,col=i;inventoryCells[(size_t)i]={ix+col*(cellW+gap),iy+row*(cellH+gap),cellW,cellH};}
- const int sliderX=635,sliderY=255,sliderW=juce::jmax(65,(w-690)/5);
- for(int i=0;i<5;++i){moduleSliders[(size_t)i].setBounds(sliderX+i*sliderW,sliderY,sliderW,100);moduleLabels[(size_t)i].setBounds(sliderX+i*sliderW,sliderY+100,sliderW,18);}
+ for(int i=0;i<9;++i)inventoryCells[(size_t)i]={ix+i*(cellW+gap),iy,cellW,cellH};
+ const int labelW=72,sliderX=630+labelW,sliderW=juce::jmax(40,w-sliderX-24),sliderY=246,rowH=32;
+ for(int i=0;i<5;++i){moduleLabels[(size_t)i].setBounds(630,sliderY+i*rowH,labelW,rowH);moduleSliders[(size_t)i].setBounds(sliderX,sliderY+i*rowH,sliderW,rowH);}
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setVisible(editMode);moduleLabels[(size_t)i].setVisible(editMode);}
  moduleTitle.setVisible(editMode);moveEarlier.setVisible(editMode);moveLater.setVisible(editMode);moduleEnabled.setVisible(editMode);
 }
