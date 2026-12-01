@@ -1,4 +1,5 @@
 #pragma once
+// CI verification branch for the corrected embedded Minecraft payload.
 #include <JuceHeader.h>
 #include "../Crafting/RecipeBook.h"
 class MinecraftLook {
