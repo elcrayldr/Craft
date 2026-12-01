@@ -1,7 +1,7 @@
 #include "AnimatedGifBackground.h"
 #include "../ThirdParty/gif_load.h"
 #include <BinaryData.h>
-#include <cmath>
+#include <cmath>\n#include <utility>
 
 namespace {
 int decodedInterlaceRow(int actualRow, int height) {
@@ -9,8 +9,8 @@ int decodedInterlaceRow(int actualRow, int height) {
     const int steps[4] = { 8, 8, 4, 2 };
     int decoded = 0;
     for (int pass = 0; pass < 4; ++pass) {
-        const int count = actualRow < starts[pass] ? 0
-            : (height - starts[pass] + steps[pass] - 1) / steps[pass];
+        const int count = height > starts[pass]
+            ? (height - starts[pass] + steps[pass] - 1) / steps[pass] : 0;
         if (actualRow >= starts[pass] && (actualRow - starts[pass]) % steps[pass] == 0) {
             const int rowInPass = (actualRow - starts[pass]) / steps[pass];
             return decoded + rowInPass;
