@@ -294,9 +294,9 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
     g.setColour(juce::Colour(0xff14283b).withAlpha(0.68f)); g.fillRect(0,0,getWidth(),62);
     g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(0,62,getWidth(),5);
     g.setColour(juce::Colour(0xff152b38).withAlpha(0.46f));
-    g.fillRect(600,120,juce::jmax(0,getWidth()-620),370);
+    g.fillRect(600,120,juce::jmax(0,getWidth()-620),juce::jmax(0,getHeight()-145));
     g.setColour(juce::Colour(0xffa6c8d8).withAlpha(0.48f));
-    g.drawRect(600.0f,120.0f,(float)juce::jmax(0,getWidth()-620),370.0f,2.0f);
+    g.drawRect(600.0f,120.0f,(float)juce::jmax(0,getWidth()-620),(float)juce::jmax(0,getHeight()-145),2.0f);
     g.setColour(juce::Colour(0xff0d1b27).withAlpha(0.72f)); g.fillRect(20,getHeight()-91,getWidth()-40,40);
     g.setColour(juce::Colour(0xffa0c6d9).withAlpha(0.65f)); g.drawRect(getLocalBounds().toFloat().reduced(3.0f),4.0f);
 
@@ -349,6 +349,50 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
     g.drawText(juce::String((int)std::round(wet.getValue()*100.0))+"%",
                juce::jmax(650,getWidth()-310),447,130,20,juce::Justification::centred);
 
+    // Context panel: selected ingredient details or the final crafted recipe.
+    const int infoX=620,infoY=480,infoW=juce::jmax(150,getWidth()-650),infoH=juce::jmax(100,getHeight()-590);
+    g.setColour(juce::Colour(0xff171923).withAlpha(0.90f)); g.fillRect(infoX,infoY,infoW,infoH);
+    g.setColour(juce::Colour(0xffb38be8).withAlpha(0.85f)); g.drawRect(infoX,infoY,infoW,infoH,2);
+    auto infoIngredient=hoveredIngredient!=craft::Ingredient::none?hoveredIngredient:selectedIngredient;
+    const auto currentSlots=processor.getSlots();
+    const auto currentRecipe=craft::recipeFor(currentSlots);
+    if(infoIngredient!=craft::Ingredient::none && !hoveringResult) {
+        g.setColour(juce::Colour(0xffffd86a)); g.setFont(juce::Font(15.0f,juce::Font::bold));
+        g.drawText("INGREDIENT  /  "+craft::ingredientName(infoIngredient),infoX+12,infoY+8,infoW-24,22,juce::Justification::centredLeft);
+        juce::String detail=ingredientDescription(infoIngredient);
+        int parameterSlot=-1;
+        if(hoverCell>=0 && currentSlots[(size_t)hoverCell]==infoIngredient) parameterSlot=hoverCell;
+        if(parameterSlot<0) for(int i=0;i<9;++i) if(currentSlots[(size_t)i]==infoIngredient){parameterSlot=i;break;}
+        if(parameterSlot>=0) {
+            const auto amountValue=processor.apvts.getRawParameterValue(CrayLdrCraftAudioProcessor::moduleParamId(parameterSlot,"amount"));
+            const auto rateValue=processor.apvts.getRawParameterValue(CrayLdrCraftAudioProcessor::moduleParamId(parameterSlot,"rate"));
+            if(infoIngredient==craft::Ingredient::pitch) {
+                const float semitones=juce::jmap(amountValue?amountValue->load():0.375f,-12.0f,12.0f);
+                detail+="\n\nCURRENT SHIFT: "+juce::String(semitones,1)+" semitones ("+juce::String(semitones*100.0f,0)+" cents).";
+                detail+="\nThis shifter preserves duration; it does not slow the tempo.";
+            } else {
+                detail+="\n\nAMOUNT: "+juce::String((amountValue?amountValue->load():0.5f)*100.0f,0)+"%";
+                if(rateValue) detail+="    RATE: "+juce::String(rateValue->load()*100.0f,0)+"%";
+            }
+        }
+        g.setColour(juce::Colour(0xffe6e1ef)); g.setFont(juce::Font(12.0f));
+        g.drawFittedText(detail,infoX+12,infoY+34,infoW-24,infoH-42,juce::Justification::topLeft,7);
+    } else {
+        g.setColour(juce::Colour(0xffffd86a)); g.setFont(juce::Font(15.0f,juce::Font::bold));
+        g.drawText("CRAFT RESULT  /  "+currentRecipe,infoX+12,infoY+8,infoW-24,22,juce::Justification::centredLeft);
+        juce::String detail;
+        if(currentSlots[0]==craft::Ingredient::none && currentRecipe=="Empty recipe") detail=recipeDescription(currentRecipe);
+        else if(currentRecipe=="Pitch"||currentRecipe=="Filter"||currentRecipe=="Reverb"||currentRecipe=="Delay"||currentRecipe=="Chorus"||currentRecipe=="Distortion"||currentRecipe=="Saturation"||currentRecipe=="Noise"||currentRecipe=="Compressor") {
+            for(auto id:currentSlots) if(id!=craft::Ingredient::none){detail=ingredientDescription(id);if(id==craft::Ingredient::pitch)detail+="\n\nDefault shift: -3 semitones (-300 cents), duration preserved.";break;}
+        } else detail=recipeDescription(currentRecipe);
+        juce::String chainText="\n\nCHAIN: ";
+        bool first=true;
+        for(auto id:craft::orderedChain(currentSlots)){if(!first)chainText+="  >  ";chainText+=craft::ingredientName(id);first=false;}
+        if(!first) detail+=chainText;
+        g.setColour(juce::Colour(0xffe6e1ef)); g.setFont(juce::Font(12.0f));
+        g.drawFittedText(detail,infoX+12,infoY+34,infoW-24,infoH-42,juce::Justification::topLeft,7);
+    }
+
     if(hoveredIngredient!=craft::Ingredient::none) {
         const auto mouse=getMouseXYRelative();
         const juce::String name=craft::ingredientName(hoveredIngredient);
@@ -368,6 +412,7 @@ void CrayLdrCraftAudioProcessorEditor::resized() {
     const int w=getWidth(),h=getHeight();
     title.setBounds(20,8,w-40,43);
     comboButton.setBounds(w-280,76,145,32);
+    recipePicker.setBounds(620,112,juce::jmin(460,w-640),juce::jmin(360,h-150));
     craftButton.setBounds(w-420,76,120,32);
     clearButton.setBounds(w-125,76,105,32);
     bypassButton.setBounds(w-125,116,105,30);
@@ -407,17 +452,29 @@ void CrayLdrCraftAudioProcessorEditor::timerCallback() {
 }
 void CrayLdrCraftAudioProcessorEditor::mouseDown(const juce::MouseEvent& e) {
     const auto p=e.getPosition();
+    if(recipePicker.isVisible() && !recipePicker.getBounds().contains(p)) recipePicker.setVisible(false);
+    const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-210)/166.0f);
+    const juce::Rectangle<int> result((int)(30.0f+124.0f*scale),(int)(105.0f+35.0f*scale),(int)(18.0f*scale),(int)(18.0f*scale));
+    if(result.contains(p)) { hoveringResult=true;selectedIngredient=craft::Ingredient::none;playUiSound(0);repaint();return; }
+    hoveringResult=false;
+    const auto slots=processor.getSlots();
     for(int i=0;i<9;++i) {
-        if(inventoryCells[(size_t)i].contains(p)) { dragIngredient=i+1; repaint(); return; }
-        if(cells[(size_t)i].contains(p)) { dragIngredient=-i-1; repaint(); return; }
+        if(inventoryCells[(size_t)i].contains(p)) {
+            dragIngredient=i+1;selectedIngredient=(craft::Ingredient)(i+1);playUiSound(0);repaint();return;
+        }
+        if(cells[(size_t)i].contains(p)) {
+            dragIngredient=-i-1;selectedIngredient=slots[(size_t)i];playUiSound(0);repaint();return;
+        }
     }
 }
 void CrayLdrCraftAudioProcessorEditor::mouseDrag(const juce::MouseEvent&) { repaint(); }
 void CrayLdrCraftAudioProcessorEditor::mouseUp(const juce::MouseEvent& e) {
     const auto p=e.getPosition();
+    bool placed=false;
     if(dragIngredient>0) {
         for(int i=0;i<9;++i) if(cells[(size_t)i].contains(p)) {
-            processor.setSlot(i,(craft::Ingredient)dragIngredient); break;
+            processor.setSlot(i,(craft::Ingredient)dragIngredient);
+            selectedIngredient=(craft::Ingredient)dragIngredient;placed=true;break;
         }
     } else if(dragIngredient<0) {
         const int source=-dragIngredient-1;
@@ -425,12 +482,13 @@ void CrayLdrCraftAudioProcessorEditor::mouseUp(const juce::MouseEvent& e) {
         for(int i=0;i<9;++i) if(cells[(size_t)i].contains(p)) {
             droppedOnGrid=true;
             if(i!=source) processor.swapSlots(source,i);
-            break;
+            selectedIngredient=processor.getSlots()[(size_t)i];placed=true;break;
         }
-        if(!droppedOnGrid) processor.setSlot(source,craft::Ingredient::none);
+        if(!droppedOnGrid) {processor.setSlot(source,craft::Ingredient::none);selectedIngredient=craft::Ingredient::none;}
     }
     dragIngredient=0;
     refreshRecipe();
+    if(placed)playUiSound(1);
     repaint();
 }
 void CrayLdrCraftAudioProcessorEditor::mouseMove(const juce::MouseEvent& e) {
@@ -439,13 +497,16 @@ void CrayLdrCraftAudioProcessorEditor::mouseMove(const juce::MouseEvent& e) {
         if(cells[(size_t)i].contains(e.getPosition())) nextCell=i;
         if(inventoryCells[(size_t)i].contains(e.getPosition())) nextInventory=i;
     }
-    if(nextCell==hoverCell && nextInventory==hoverInventory) return;
-    hoverCell=nextCell; hoverInventory=nextInventory;
+    const float scale=juce::jmin((float)(getWidth()-520)/176.0f,(float)(getHeight()-210)/166.0f);
+    const juce::Rectangle<int> result((int)(30.0f+124.0f*scale),(int)(105.0f+35.0f*scale),(int)(18.0f*scale),(int)(18.0f*scale));
+    const bool nextResult=result.contains(e.getPosition());
+    if(nextCell==hoverCell && nextInventory==hoverInventory && nextResult==hoveringResult)return;
+    hoverCell=nextCell;hoverInventory=nextInventory;hoveringResult=nextResult;
     hoveredIngredient=craft::Ingredient::none;
-    if(nextCell>=0) hoveredIngredient=processor.getSlots()[(size_t)nextCell];
-    else if(nextInventory>=0) hoveredIngredient=(craft::Ingredient)(nextInventory+1);
+    if(nextCell>=0)hoveredIngredient=processor.getSlots()[(size_t)nextCell];
+    else if(nextInventory>=0)hoveredIngredient=(craft::Ingredient)(nextInventory+1);
     repaint();
 }
 void CrayLdrCraftAudioProcessorEditor::mouseExit(const juce::MouseEvent&) {
-    hoverCell=-1; hoverInventory=-1; hoveredIngredient=craft::Ingredient::none; repaint();
+    hoverCell=-1;hoverInventory=-1;hoveredIngredient=craft::Ingredient::none;hoveringResult=false;repaint();
 }
