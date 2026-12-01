@@ -1,4 +1,5 @@
 #pragma once
+// CI verification branch: no runtime behaviour change.
 #include <JuceHeader.h>
 #include "../Crafting/RecipeBook.h"
 class MinecraftLook {
