@@ -282,8 +282,8 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
         const juce::String name=craft::ingredientName(hoveredIngredient);
         const juce::String desc=ingredientDescription(hoveredIngredient);
         const int tw=juce::jmin(300,getWidth()-20), th=58;
-        const int tx=juce::jlimit(10,getWidth()-tw-10,mouse.x+18);
-        const int ty=juce::jlimit(10,getHeight()-th-10,mouse.y+18);
+        const int tx=juce::jlimit(10,getWidth()-tw-10,mouse.x-tw/2);
+        const int ty=juce::jlimit(10,getHeight()-th-10,mouse.y-th-12);
         g.setColour(juce::Colour(0xff24133e)); g.fillRect(tx,ty,tw,th);
         g.setColour(juce::Colour(0xffb38be8)); g.drawRect(tx,ty,tw,th,2);
         g.setColour(juce::Colours::white); g.setFont(juce::Font(14.0f,juce::Font::bold));
