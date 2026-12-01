@@ -1,32 +1,31 @@
-# CRAY LDR CRAFT — Implementation checklist
+# CRAY LDR CRAFT — Implementation status
 
-## Foundation delivered in source
-- [x] JUCE 8.0.6 / CMake / VST3 project scaffold
-- [x] 3×3 crafting grid with ingredient drag/drop and removal
-- [x] Nine-ingredient inventory
-- [x] Recipe matching independent of grid position
-- [x] Custom chain in row-major order
-- [x] Nine initial recipe definitions
-- [x] Wet / Output host parameters, host bypass and nine host slot parameters
-- [x] Lock-free input/output peak meter feed to the GUI
-- [x] APVTS state serialization
-- [x] Atomic chain publication to audio callback
-- [x] Initial DSP implementation for all nine ingredient IDs
-- [x] Minecraft GUI texture discovery through the pinned submodule
-- [x] Windows x64 GitHub Actions build workflow
+## Implemented in source
+- [x] JUCE 8.0.6 / CMake / Windows x64 VST3 project
+- [x] Original Minecraft crafting-table GUI frame embedded in source
+- [x] Original vanilla Minecraft item sprites embedded in source
+- [x] 3×3 crafting grid and nine ingredient inventory
+- [x] Drag/drop placement, replacement, swap and removal
+- [x] Position-independent recipe matching and duplicate ingredients
+- [x] Row-major custom chains
+- [x] Nine named recipe definitions and recipe parameter maps
+- [x] Play and Edit Craft modes
+- [x] Per-slot Amount, Rate, Tone, Feedback, Mix and Enable controls
+- [x] Module reordering with parameter state preserved
+- [x] Host automation and APVTS project state serialization
+- [x] Pitch, filter, reverb, delay, chorus, distortion, saturation, noise and compressor DSP passes
+- [x] Smoothed module and global controls
+- [x] Global Wet, Output, Bypass and input/output peak displays
+- [x] Sample-peak output protection and finite-value guard
+- [x] Automated recipe/ordering tests
+- [x] Windows CI workflow builds VST3 and executes tests
 
-## Still required before a usable release
-- [x] Compile Windows x64 VST3 in GitHub Actions (2026-12-01; artifact uploaded)
-- [ ] Verify actual Minecraft crafting-table sprite alignment and pixel scaling
-- [ ] Package only permitted GUI assets with the local plugin build
-- [ ] Replace prototype pitch effect with a proper pitch shifter
-- [ ] Replace prototype reverb with a quality stereo reverb
-- [ ] Proper chorus with interpolated modulated delay
-- [ ] Per-module controls, reorder, enable/disable, add/remove
-- [ ] Recipe-specific parameter maps and Instant Craft presets
-- [ ] Real Play and Edit Craft screen content
-- [ ] Input/output meters, bypass and output clipping protection
-- [ ] Smoothed Wet and Output parameters
-- [ ] Unit tests for recipes, duplicates, custom order, state and DSP
-- [ ] Verify VST3 scan and playback in FL Studio 26
-- [ ] Verify VST3 scan and playback in Cubase 13
+## Final local validation
+- [ ] Compile the latest commit on Windows (CI performs this automatically on push)
+- [ ] Install the resulting VST3 and scan in FL Studio 26
+- [ ] Install the resulting VST3 and scan in Cubase 13
+- [ ] Verify save/reopen, automation, mono/stereo and long playback in both hosts
+- [ ] Audition all nine ingredients and nine recipes with vocals, drums, bass and full mixes
+- [ ] Tune DSP parameters by listening and measurement before any commercial release
+
+The source implementation is ready for its Windows build pass. Host and listening validation remain external because they require the user's actual DAW environment and audio material.
