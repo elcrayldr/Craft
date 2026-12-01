@@ -24,10 +24,33 @@ void CraftEngine::processModule(float& x,ModuleState& s,craft::Ingredient type,c
   y=x*(1-amount*0.45f)+sum*0.25f*amount;
   for(int i=0;i<2;++i){int& w=s.reverb.diffuserWrite[(size_t)i];auto& line=s.reverb.diffuser[(size_t)i];const int len=juce::jmax(1,(int)((0.0043f+0.0021f*i)*(float)sr));const float v=line[(size_t)w];const float z=y-v*0.5f;line[(size_t)w]=y+v*0.5f;w=(w+1)%juce::jmin(2048,len);y=z;}break;}
  case craft::Ingredient::chorus:{const float hz=juce::jmap(rate,0.08f,4.5f);s.phase+=2*pi*hz/(float)sr;if(s.phase>2*pi)s.phase-=2*pi;const float ms=juce::jmap(amount,2.0f,18.0f),d=juce::jlimit(1.0f,(float)(size-2),(ms+ms*0.8f*std::sin(s.phase))*.001f*(float)sr);float pos=(float)s.write-d;while(pos<0)pos+=(float)size;const int i0=(int)pos%size,i1=(i0+1)%size;const float frac=pos-std::floor(pos),tap=s.delay[(size_t)i0]*(1-frac)+s.delay[(size_t)i1]*frac;s.delay[(size_t)s.write]=x;s.write=(s.write+1)%size;y=x*(1-amount*0.35f)+tap*amount*0.55f;break;}
- case craft::Ingredient::pitch:{const float semitones=juce::jmap(amount,-12.0f,12.0f);if(std::abs(semitones)<0.05f){s.delay[(size_t)s.write]=x;s.write=(s.write+1)%size;y=x;break;}const float ratio=std::pow(2.0f,semitones/12.0f),grain=0.075f,phaseRate=std::abs(1-ratio)/grain/(float)sr;s.phase+=phaseRate;if(s.phase>=1)s.phase-=1;s.phase2=s.phase+0.5f;if(s.phase2>=1)s.phase2-=1;const float d0=(0.018f+0.075f*s.phase)*(float)sr,d1=(0.018f+0.075f*s.phase2)*(float)sr;auto read=[&](float d){float pos=(float)s.write-d;while(pos<0)pos+=(float)size;int i0=(int)pos%size,i1=(i0+1)%size;float f=pos-std::floor(pos);return s.delay[(size_t)i0]*(1-f)+s.delay[(size_t)i1]*f;};const float w0=0.5f-0.5f*std::cos(2*pi*s.phase),w1=0.5f-0.5f*std::cos(2*pi*s.phase2);s.delay[(size_t)s.write]=x;s.write=(s.write+1)%size;y=(read(d0)*w0+read(d1)*w1)/juce::jmax(0.001f,w0+w1);break;}
+ case craft::Ingredient::pitch:{
+  // Amount maps linearly from -12 to +12 semitones; 0.375 is -3 semitones.
+  const float semitones=juce::jmap(amount,-12.0f,12.0f);
+  if(std::abs(semitones)<0.05f){s.delay[(size_t)s.write]=x;s.write=(s.write+1)%size;y=x;break;}
+  const float ratio=std::pow(2.0f,semitones/12.0f);
+  constexpr float grainSeconds=0.075f,minimumDelaySeconds=0.018f;
+  // Two Hann-windowed read heads overlap by 50%. The read-head slope is
+  // (1-ratio), which produces the requested pitch direction without changing duration.
+  s.phase+=1.0f/(grainSeconds*(float)sr);
+  if(s.phase>=1.0f)s.phase-=1.0f;
+  s.phase2=s.phase+0.5f;if(s.phase2>=1.0f)s.phase2-=1.0f;
+  const float baseDelay=(minimumDelaySeconds+juce::jmax(0.0f,ratio-1.0f)*grainSeconds)*(float)sr;
+  const float excursion=(1.0f-ratio)*grainSeconds*(float)sr;
+  const float d0=baseDelay+excursion*s.phase;
+  const float d1=baseDelay+excursion*s.phase2;
+  auto read=[&](float d){float pos=(float)s.write-d;while(pos<0)pos+=(float)size;int i0=(int)pos%size,i1=(i0+1)%size;float f=pos-std::floor(pos);return s.delay[(size_t)i0]*(1-f)+s.delay[(size_t)i1]*f;};
+  const float w0=0.5f-0.5f*std::cos(2*pi*s.phase);
+  const float w1=0.5f-0.5f*std::cos(2*pi*s.phase2);
+  const float sum=juce::jmax(0.001f,w0+w1);
+  const float a=read(d0),b=read(d1);
+  s.delay[(size_t)s.write]=x;s.write=(s.write+1)%size;
+  y=(a*w0+b*w1)/sum;
+  break;
+ }
  case craft::Ingredient::distortion:y=std::tanh(x*juce::jmap(amount,1.0f,18.0f));break;
  case craft::Ingredient::saturation:{const float z=std::tanh(x*juce::jmap(amount,1.0f,7.0f));y=z/(1.0f+0.12f*std::abs(z));break;}
- case craft::Ingredient::noise:{const float noise=nextNoise(s),cutoff=juce::jmap(tone,500.0f,14000.0f),a=std::exp(-2*pi*cutoff/(float)sr);s.filter=(1-a)*noise+a*s.filter;y=x+s.filter*(amount*0.035f);break;}
+ case craft::Ingredient::noise:{const float noise=nextNoise(s),cutoff=juce::jmap(tone,500.0f,14000.0f),a=std::exp(-2*pi*cutoff/(float)sr);s.filter=(1-a)*noise+a*s.filter;y=x+s.filter*(amount*0.10f);break;}
  case craft::Ingredient::compressor:{const float attack=std::exp(-1.0f/(0.008f*(float)sr)),release=std::exp(-1.0f/(0.12f*(float)sr)),level=std::abs(x);s.envelope=level>s.envelope?attack*s.envelope+(1-attack)*level:release*s.envelope+(1-release)*level;const float threshold=juce::jmap(amount,0.8f,0.12f),ratio=juce::jmap(tone,1.5f,8.0f),db=juce::Decibels::gainToDecibels(s.envelope+1e-9f),over=db-juce::Decibels::gainToDecibels(threshold),reduction=over>0?over*(1-1/ratio):0;y=x*juce::Decibels::decibelsToGain(-reduction);break;}
  default:break;
  }
