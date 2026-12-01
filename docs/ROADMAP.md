@@ -7,7 +7,8 @@
 - [x] Recipe matching independent of grid position
 - [x] Custom chain in row-major order
 - [x] Nine initial recipe definitions
-- [x] Wet / Output host parameters and nine host slot parameters
+- [x] Wet / Output host parameters, host bypass and nine host slot parameters
+- [x] Lock-free input/output peak meter feed to the GUI
 - [x] APVTS state serialization
 - [x] Atomic chain publication to audio callback
 - [x] Initial DSP implementation for all nine ingredient IDs
