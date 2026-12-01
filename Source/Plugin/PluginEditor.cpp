@@ -261,14 +261,21 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
     }
 
     if(craftFlash>0.0f) {
-        g.setColour(juce::Colour(0xffffe66d).withAlpha(craftFlash*0.24f));
-        g.fillRect(0,62,getWidth(),getHeight()-62);
+        g.setColour(juce::Colour(0xffffe66d).withAlpha(craftFlash*0.55f));
+        g.fillRect(result.expanded(5.0f));
     }
     for(const auto& p:particles) if(p.life>0.0f) {
         const float alpha=juce::jlimit(0.0f,1.0f,p.life/0.65f);
         g.setColour(juce::Colour(0xffffdf69).withAlpha(alpha));
         g.fillRect((int)p.x,(int)p.y,4,4);
     }
+
+    const float mixIconX=(float)juce::jmax(650,getWidth()-310)+48.0f;
+    look.drawIngredientIcon(g,{mixIconX,248.0f,34.0f,34.0f},craft::Ingredient::delay);
+    g.setColour(juce::Colours::white);
+    g.setFont(juce::Font(12.0f,juce::Font::bold));
+    g.drawText(juce::String((int)std::round(wet.getValue()*100.0))+"%",
+               juce::jmax(650,getWidth()-310),447,130,20,juce::Justification::centred);
 
     if(hoveredIngredient!=craft::Ingredient::none) {
         const auto mouse=getMouseXYRelative();
