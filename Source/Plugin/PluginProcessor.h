@@ -14,8 +14,9 @@ public:
  int getNumPrograms()override{return 1;}int getCurrentProgram()override{return 0;}void setCurrentProgram(int)override{}const juce::String getProgramName(int)override{return {};}void changeProgramName(int,const juce::String&)override{}
  void getStateInformation(juce::MemoryBlock&)override;void setStateInformation(const void*,int)override;
  juce::AudioProcessorValueTreeState apvts;
+ float getInputPeak()const{return inputPeak.load(std::memory_order_relaxed);}float getOutputPeak()const{return outputPeak.load(std::memory_order_relaxed);}
  std::array<craft::Ingredient,9> getSlots()const;void setSlot(int,craft::Ingredient);void clearGrid();void applyRecipe();
 private:
- static juce::AudioProcessorValueTreeState::ParameterLayout createParams();CraftEngine engine;
+ static juce::AudioProcessorValueTreeState::ParameterLayout createParams();CraftEngine engine;std::atomic<float> inputPeak{0.0f},outputPeak{0.0f};
  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CrayLdrCraftAudioProcessor)
 };
