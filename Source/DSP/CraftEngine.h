@@ -2,6 +2,7 @@
 #include <JuceHeader.h>
 #include <array>
 #include <atomic>
+#include <cstdint>
 #include <vector>
 #include "../Crafting/RecipeBook.h"
 class CraftEngine {
