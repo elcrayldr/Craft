@@ -13,7 +13,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
  recipe.setColour(juce::Label::textColourId,juce::Colour(0xfff0d99b));recipe.setJustificationType(juce::Justification::centred);recipe.setFont(juce::Font(17.0f,juce::Font::bold));addAndMakeVisible(recipe);
  help.setColour(juce::Label::textColourId,juce::Colours::white);help.setJustificationType(juce::Justification::centred);addAndMakeVisible(help);
  moduleTitle.setColour(juce::Label::textColourId,juce::Colour(0xfff0d99b));moduleTitle.setJustificationType(juce::Justification::centred);moduleTitle.setFont(juce::Font(15.0f,juce::Font::bold));addAndMakeVisible(moduleTitle);
- for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton,&moveEarlier,&moveLater})addAndMakeVisible(*b);
+ for(auto*b:{&craftButton,&clearButton,&playButton,&editButton,&bypassButton,&moveEarlier,&moveLater})addAndMakeVisible(*b);\n addAndMakeVisible(moduleEnabled);
  craftButton.onClick=[this]{processor.applyRecipe();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();};
  clearButton.onClick=[this]{processor.clearGrid();recipe.setText(processor.getRecipeName(),juce::dontSendNotification);selectedSlot=0;repaint();};
  playButton.onClick=[this]{editMode=false;help.setText("PLAY MODE  |  CRAFT A RECIPE, THEN PROCESS AUDIO THROUGH ITS EFFECT CHAIN",juce::dontSendNotification);resized();repaint();};
@@ -63,7 +63,7 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  playButton.setBounds(44,h-42,80,26);editButton.setBounds(132,h-42,110,26);
  help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);
  wet.setBounds(w-220,245,88,92);output.setBounds(w-120,245,88,92);wetLabel.setBounds(w-220,337,88,18);outLabel.setBounds(w-120,337,88,18);
- moveEarlier.setBounds(640,410,100,26);moveLater.setBounds(750,410,100,26);
+ moveEarlier.setBounds(640,410,100,26);moveLater.setBounds(750,410,100,26);moduleEnabled.setBounds(865,410,140,26);
  moduleTitle.setBounds(630,210,w-670,26);
  const int gx=0,gy=0;const float scale=juce::jmin((float)(w-520)/176.0f,(float)(h-210)/166.0f);
  const int sx=30+(int)(30.0f*scale),sy=96+(int)(17.0f*scale),cell=(int)(18.0f*scale);
@@ -73,7 +73,7 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  const int sliderX=635,sliderY=255,sliderW=juce::jmax(65,(w-690)/5);
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setBounds(sliderX+i*sliderW,sliderY,sliderW,100);moduleLabels[(size_t)i].setBounds(sliderX+i*sliderW,sliderY+100,sliderW,18);}
  for(int i=0;i<5;++i){moduleSliders[(size_t)i].setVisible(editMode);moduleLabels[(size_t)i].setVisible(editMode);}
- moduleTitle.setVisible(editMode);moveEarlier.setVisible(editMode);moveLater.setVisible(editMode);
+ moduleTitle.setVisible(editMode);moveEarlier.setVisible(editMode);moveLater.setVisible(editMode);moduleEnabled.setVisible(editMode);
 }
 void CrayLdrCraftAudioProcessorEditor::timerCallback(){auto in=juce::Decibels::gainToDecibels(processor.getInputPeak(),-100.0f);auto out=juce::Decibels::gainToDecibels(processor.getOutputPeak(),-100.0f);meterLabel.setText("IN  "+juce::String(in,1)+" dBFS     OUT  "+juce::String(out,1)+" dBFS",juce::dontSendNotification);}
 void CrayLdrCraftAudioProcessorEditor::mouseDown(const juce::MouseEvent&e){auto p=e.getPosition();for(int i=0;i<9;++i){if(inventoryCells[(size_t)i].contains(p)){dragIngredient=i+1;repaint();return;}if(cells[(size_t)i].contains(p)){selectedSlot=i;if(processor.getSlots()[(size_t)i]!=craft::Ingredient::none){refreshModuleAttachments();}dragIngredient=-i-1;repaint();return;}}}
