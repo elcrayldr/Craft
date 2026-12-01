@@ -1,7 +1,11 @@
 #include "PluginEditor.h"
 CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftAudioProcessor&p):AudioProcessorEditor(&p),processor(p){
  setSize(1100,760);setResizable(true,true);setResizeLimits(820,620,1600,1100);
+ #if defined(CRAFT_MINECRAFT_ASSET_DIR)
+ auto root=juce::File(CRAFT_MINECRAFT_ASSET_DIR);
+#else
  auto root=juce::File::getCurrentWorkingDirectory().getChildFile("Resources/MinecraftAssets");
+#endif
  if(!root.isDirectory())root=juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getChildFile("Resources/MinecraftAssets");
  look.loadFrom(root);
  title.setText("CRAY LDR CRAFT",juce::dontSendNotification);title.setColour(juce::Label::textColourId,juce::Colours::white);title.setJustificationType(juce::Justification::centred);title.setFont(juce::Font(25.0f,juce::Font::bold));addAndMakeVisible(title);
