@@ -318,9 +318,16 @@ void CrayLdrCraftAudioProcessorEditor::paint(juce::Graphics& g) {
 
     auto result=juce::Rectangle<float>(tableX+124.0f*scale,tableY+35.0f*scale,18.0f*scale,18.0f*scale);
     const auto recipeName=craft::recipeFor(slots);
-    if(recipeName=="Echo Chamber") look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::reverb);
-    else if(recipeName=="Slowed + Reverb") look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::pitch);
-    else if(recipeName!="Empty recipe") look.drawIngredientIcon(g,result.reduced(3),craft::Ingredient::compressor);
+    craft::Ingredient resultIcon=craft::Ingredient::none;
+    if(recipeName=="Echo Chamber")resultIcon=craft::Ingredient::delay;
+    else if(recipeName=="Slowed + Reverb"||recipeName=="Dream")resultIcon=craft::Ingredient::pitch;
+    else if(recipeName=="Underwater"||recipeName=="Old Radio")resultIcon=craft::Ingredient::filter;
+    else if(recipeName=="Dub Echo")resultIcon=craft::Ingredient::delay;
+    else if(recipeName=="Lo-Fi")resultIcon=craft::Ingredient::saturation;
+    else if(recipeName=="Shimmer")resultIcon=craft::Ingredient::chorus;
+    else if(recipeName=="Wasteland")resultIcon=craft::Ingredient::distortion;
+    else for(auto id:slots)if(id!=craft::Ingredient::none){resultIcon=id;break;}
+    if(resultIcon!=craft::Ingredient::none)look.drawIngredientIcon(g,result.reduced(3),resultIcon);
 
     for(int i=0;i<9;++i) {
         look.drawSlot(g,inventoryCells[(size_t)i].toFloat(),hoverInventory==i);
