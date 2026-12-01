@@ -1,6 +1,6 @@
 #pragma once
 #include <JuceHeader.h>
-#include <vector>
+#include <vector>\n\nstruct GIF_WHDR;
 
 class AnimatedGifBackground final {
 public:
