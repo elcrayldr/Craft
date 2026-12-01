@@ -11,17 +11,31 @@
 namespace {
 juce::String ingredientDescription(craft::Ingredient id) {
     switch (id) {
-        case craft::Ingredient::pitch: return "Changes pitch and creates a slowed or shifted texture.";
-        case craft::Ingredient::filter: return "Shapes the tone with a resonant low-pass style filter.";
-        case craft::Ingredient::reverb: return "Adds room reflections, depth and a longer tail.";
-        case craft::Ingredient::delay: return "Creates timed echoes with feedback.";
-        case craft::Ingredient::chorus: return "Adds modulated width and movement.";
-        case craft::Ingredient::distortion: return "Adds harmonic clipping and aggressive character.";
-        case craft::Ingredient::saturation: return "Adds softer harmonic density and warmth.";
-        case craft::Ingredient::noise: return "Adds a subtle filtered noise layer.";
-        case craft::Ingredient::compressor: return "Controls dynamics with attack and release.";
-        default: return {};
+        case craft::Ingredient::pitch: return "Dual-head granular pitch shifter. Range: -12 to +12 semitones. Changes pitch while preserving playback duration; formants are not preserved.";
+        case craft::Ingredient::filter: return "One-pole low-pass filter. Tone controls cutoff from approximately 200 Hz to 16 kHz. No resonance control.";
+        case craft::Ingredient::reverb: return "Four-comb feedback reverb followed by two diffuser stages. Amount controls the wet reverb energy and decay.";
+        case craft::Ingredient::delay: return "Interpolated echo from 60 ms to 1.5 s. Feedback controls repeats; Tone darkens the repeats.";
+        case craft::Ingredient::chorus: return "Modulated delay chorus. Rate: 0.08–4.5 Hz; depth: 2–18 ms. Adds movement and stereo modulation.";
+        case craft::Ingredient::distortion: return "Harder tanh waveshaping with 1x–18x drive. Adds strong upper harmonics and clipping.";
+        case craft::Ingredient::saturation: return "Softer tanh saturation with 1x–7x drive and additional soft limiting.";
+        case craft::Ingredient::noise: return "Adds filtered pseudo-white noise, mixed at up to 3.5% of signal amplitude.";
+        case craft::Ingredient::compressor: return "Peak-envelope compressor. Fixed 8 ms attack / 120 ms release; threshold and ratio vary with Amount and Tone.";
+        default: return "Select an ingredient to inspect its processing behaviour.";
     }
+}
+juce::String recipeDescription(const juce::String& name) {
+    if(name=="Echo Chamber") return "Delay + Reverb: approximately 492 ms echo time, moderate feedback and a dense four-comb reverb tail.";
+    if(name=="Slowed + Reverb") return "Pitch down 3 semitones (-300 cents) with reverb. Pitch changes; playback duration is preserved.";
+    if(name=="Underwater") return "Low-pass filtering at roughly 310 Hz followed by reverb, creating a heavily darkened, submerged tone.";
+    if(name=="Dub Echo") return "Filtered delay with approximately 406 ms spacing and stronger feedback for dub-style repeats.";
+    if(name=="Lo-Fi") return "Soft saturation combined with a filtered noise layer for controlled lo-fi texture.";
+    if(name=="Dream") return "Pitch down 5 semitones (-500 cents) combined with delay for a darker, drifting echo.";
+    if(name=="Shimmer") return "Pitch up 7 semitones (+700 cents) with chorus modulation for a brighter, wider texture.";
+    if(name=="Wasteland") return "Aggressive distortion combined with a filtered noise layer.";
+    if(name=="Old Radio") return "Low-pass filtering around 390 Hz combined with distortion for a narrow, rough radio tone.";
+    if(name=="Empty recipe") return "Place ingredients in the 3x3 grid or open RECIPES to choose a prepared combination.";
+    if(name.startsWith("Custom mix")) return "Custom chain. Effects are processed in grid order, from top-left to bottom-right.";
+    return ingredientDescription(craft::Ingredient::none);
 }
 #if JUCE_WINDOWS
 void put16(std::vector<char>& b, size_t p, uint16_t v) {
@@ -52,6 +66,41 @@ std::vector<char> makeUiTone(float startHz, float endHz, float seconds) {
     return wav;
 }
 #endif
+}
+
+void CraftRecipePicker::paint(juce::Graphics& g) {
+    auto bounds=getLocalBounds();
+    g.setColour(juce::Colour(0xff171923)); g.fillRect(bounds);
+    g.setColour(juce::Colour(0xffb38be8)); g.drawRect(bounds,3);
+    const auto& all=craft::recipes();
+    const int gap=7, outer=9;
+    const int cw=(getWidth()-outer*2-gap*2)/3;
+    const int ch=(getHeight()-outer*2-gap*2)/3;
+    for(int i=0;i<(int)all.size();++i) {
+        const int col=i%3,row=i/3;
+        juce::Rectangle<int> card(outer+col*(cw+gap),outer+row*(ch+gap),cw,ch);
+        g.setColour(juce::Colour(0xff34313f)); g.fillRect(card);
+        g.setColour(juce::Colour(0xff81728f)); g.drawRect(card,1);
+        const auto& pair=all[(size_t)i].pair;
+        const int iconSize=juce::jmin(31,cw/4);
+        const int iconY=card.getY()+9;
+        const int mid=card.getCentreX();
+        look.drawIngredientIcon(g,{(float)(mid-iconSize-7),(float)iconY,(float)iconSize,(float)iconSize},pair[0]);
+        g.setColour(juce::Colour(0xffffd86a)); g.setFont(juce::Font(13.0f,juce::Font::bold));
+        g.drawText("+",mid-7,iconY+4,14,20,juce::Justification::centred);
+        look.drawIngredientIcon(g,{(float)(mid+7),(float)iconY,(float)iconSize,(float)iconSize},pair[1]);
+        g.setColour(juce::Colours::white); g.setFont(juce::Font(juce::jlimit(10.0f,13.0f,(float)ch*0.14f),juce::Font::bold));
+        g.drawFittedText(all[(size_t)i].name,card.reduced(5).withTrimmedTop(47),juce::Justification::centred,2);
+    }
+}
+void CraftRecipePicker::mouseUp(const juce::MouseEvent& e) {
+    const int gap=7,outer=9,cw=(getWidth()-outer*2-gap*2)/3,ch=(getHeight()-outer*2-gap*2)/3;
+    const auto p=e.getPosition();
+    for(int i=0;i<9;++i) {
+        const int col=i%3,row=i/3;
+        juce::Rectangle<int> card(outer+col*(cw+gap),outer+row*(ch+gap),cw,ch);
+        if(card.contains(p)){if(onSelect)onSelect(i);return;}
+    }
 }
 
 void MinecraftCraftLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b,
@@ -137,6 +186,7 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
         addAndMakeVisible(*b);
     }
     bypassButton.setClickingTogglesState(true);
+    bypassButton.onClick=[this] { playUiSound(0); };
     soundButton.onClick=[this] {
         soundEnabled=!soundEnabled;
         soundButton.setButtonText(soundEnabled?"SOUND ON":"SOUND OFF");
@@ -159,20 +209,32 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
         status.setText(statusMessage,juce::dontSendNotification);
         craftFlash=0.5f; playUiSound(0); repaint();
     };
-    comboButton.onClick=[this] {
+    recipePicker.onSelect=[this](int choice) {
         const auto& all=craft::recipes();
-        int choice=juce::Random::getSystemRandom().nextInt((int)all.size());
-        if((int)all.size()>1 && choice==previousCombo) choice=(choice+1+juce::Random::getSystemRandom().nextInt((int)all.size()-1))%(int)all.size();
-        previousCombo=choice;
+        if(choice<0||choice>=(int)all.size())return;
         processor.clearGrid();
         const auto pair=all[(size_t)choice].pair;
         processor.setSlot(1,pair[0]);
         processor.setSlot(7,pair[1]);
         processor.applyRecipe();
+        selectedIngredient=craft::Ingredient::none;
+        hoveringResult=true;
+        recipePicker.setVisible(false);
         refreshRecipe();
-        statusMessage="RANDOM COMBO GENERATED  |  "+recipe.getText();
+        statusMessage="RECIPE SELECTED  |  "+recipe.getText();
         status.setText(statusMessage,juce::dontSendNotification);
-        craftFlash=1.0f; spawnCraftBurst(); playUiSound(2);
+        craftFlash=1.0f; spawnCraftBurst(); playUiSound(2); repaint();
+    };
+    comboButton.onClick=[this] {
+        const bool open=!recipePicker.isVisible();
+        recipePicker.setVisible(open);
+        if(open) {
+            recipePicker.toFront(true);
+            statusMessage="CHOOSE A RECIPE — ICONS SHOW BOTH INGREDIENTS";
+            playUiSound(0);
+        } else playUiSound(0);
+        status.setText(statusMessage,juce::dontSendNotification);
+        repaint();
     };
 
     wet.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
@@ -183,6 +245,10 @@ CrayLdrCraftAudioProcessorEditor::CrayLdrCraftAudioProcessorEditor(CrayLdrCraftA
     wet.setTooltip("Global Mix: 0% original signal, 100% processed chain");
     addAndMakeVisible(wet);
     wetAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.apvts,"wet",wet);
+    wet.onDragStart=[this] { playUiSound(0); };
+    addAndMakeVisible(recipePicker);
+    recipePicker.setVisible(false);
+
     bypassAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(processor.apvts,"bypass",bypassButton);
 
     refreshRecipe();
