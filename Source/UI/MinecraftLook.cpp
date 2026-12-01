@@ -4,6 +4,7 @@ bool MinecraftLook::loadFrom(const juce::File& root){
  auto decode=[](const char* encoded){juce::MemoryOutputStream stream;if(juce::Base64::convertFromBase64(stream,encoded))return juce::ImageFileFormat::loadFrom(stream.getData(),stream.getDataSize());return juce::Image();};
  crafting=decode(craft_minecraft_assets::crafting_table);
  if(crafting.isValid()&&crafting.getWidth()>=176&&crafting.getHeight()>=166)crafting=crafting.getClippedImage({0,0,176,166});
+ if(crafting.isValid())slot=crafting.getClippedImage({30,17,18,18});
  items[1]=decode(craft_minecraft_assets::amethyst_shard);
  items[2]=decode(craft_minecraft_assets::redstone);
  items[3]=decode(craft_minecraft_assets::ender_pearl);
@@ -16,7 +17,7 @@ bool MinecraftLook::loadFrom(const juce::File& root){
  // If a full local asset checkout is present, prefer its exact files.
  if(root.isDirectory()){
   auto gui=root.getChildFile("assets/minecraft/textures/gui/container/crafting_table.png");
-  if(gui.existsAsFile()){auto image=juce::ImageFileFormat::loadFrom(gui);if(image.isValid())crafting=image;}
+  if(gui.existsAsFile()){auto image=juce::ImageFileFormat::loadFrom(gui);if(image.isValid()){if(image.getWidth()>=176&&image.getHeight()>=166)image=image.getClippedImage({0,0,176,166});crafting=image;slot=crafting.getClippedImage({30,17,18,18});}}
   const char* names[10]={"","amethyst_shard","redstone","ender_pearl","clock_00","echo_shard","blaze_powder","glowstone_dust","gunpowder","repeater"};
   for(int i=1;i<=9;++i){auto f=root.getChildFile("assets/minecraft/textures/item").getChildFile(juce::String(names[i])+".png");if(f.existsAsFile()){auto image=juce::ImageFileFormat::loadFrom(f);if(image.isValid())items[(size_t)i]=image;}}
  }
