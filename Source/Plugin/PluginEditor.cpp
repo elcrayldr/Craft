@@ -63,7 +63,7 @@ void CrayLdrCraftAudioProcessorEditor::resized(){
  const int w=getWidth(),h=getHeight();title.setBounds(20,8,w-40,42);
  craftButton.setBounds(w-330,70,95,28);clearButton.setBounds(w-225,70,82,28);bypassButton.setBounds(w-133,70,92,28);
  playButton.setBounds(44,h-42,80,26);editButton.setBounds(132,h-42,110,26);
- help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);recipe.setBounds(620,145,w-650,54);
+ help.setBounds(255,h-42,w-520,26);meterLabel.setBounds(620,178,w-650,22);recipe.setBounds(620,142,w-650,32);
  wet.setBounds(w-230,h-158,82,82);output.setBounds(w-130,h-158,82,82);wetLabel.setBounds(w-230,h-74,82,18);outLabel.setBounds(w-130,h-74,82,18);
  const int actionW=juce::jmax(45,(w-650)/3);moveEarlier.setBounds(625,410,actionW,26);moveLater.setBounds(630+actionW,410,actionW,26);moduleEnabled.setBounds(635+2*actionW,410,actionW+5,26);
  moduleTitle.setBounds(630,210,w-670,26);
@@ -83,10 +83,17 @@ void CrayLdrCraftAudioProcessorEditor::mouseDrag(const juce::MouseEvent&){repain
 void CrayLdrCraftAudioProcessorEditor::mouseUp(const juce::MouseEvent&e){
  auto p=e.getPosition();
  if(dragIngredient>0){for(int i=0;i<9;++i)if(cells[(size_t)i].contains(p)){processor.setSlot(i,(craft::Ingredient)dragIngredient);selectedSlot=i;refreshModuleAttachments();break;}}
- else if(dragIngredient<0){int source=-dragIngredient-1;for(int i=0;i<9;++i)if(cells[(size_t)i].contains(p)){if(i==source)processor.setSlot(source,craft::Ingredient::none);else{auto old=processor.getSlots()[(size_t)source];auto dest=processor.getSlots()[(size_t)i];processor.setSlot(source,dest);processor.setSlot(i,old);}selectedSlot=i;refreshModuleAttachments();break;}}
+ else if(dragIngredient<0){int source=-dragIngredient-1;bool droppedOnGrid=false;for(int i=0;i<9;++i)if(cells[(size_t)i].contains(p)){droppedOnGrid=true;if(i!=source)processor.swapSlots(source,i);selectedSlot=i;refreshModuleAttachments();break;}if(!droppedOnGrid)processor.setSlot(source,craft::Ingredient::none);}
  dragIngredient=0;recipe.setText(processor.getRecipeName(),juce::dontSendNotification);repaint();
 }
 void CrayLdrCraftAudioProcessorEditor::mouseMove(const juce::MouseEvent&e){
- int next=-1;for(int i=0;i<9;++i)if(cells[(size_t)i].contains(e.getPosition()))next=i;
- if(next!=hoverCell){hoverCell=next;if(next>=0)help.setText("CRAFTING SLOT "+juce::String(next+1)+"  |  CLICK TO SELECT / DRAG TO MOVE",juce::dontSendNotification);else{for(int i=0;i<9;++i)if(inventoryCells[(size_t)i].contains(e.getPosition())){help.setText("INGREDIENT: "+craft::ingredientName((craft::Ingredient)(i+1)),juce::dontSendNotification);break;}}repaint();}
+ int nextCell=-1,nextInventory=-1;
+ for(int i=0;i<9;++i){if(cells[(size_t)i].contains(e.getPosition()))nextCell=i;if(inventoryCells[(size_t)i].contains(e.getPosition()))nextInventory=i;}
+ if(nextCell!=hoverCell||nextInventory!=hoverInventory){
+  hoverCell=nextCell;hoverInventory=nextInventory;
+  if(nextCell>=0)help.setText("CRAFTING SLOT "+juce::String(nextCell+1)+"  |  CLICK TO SELECT / DRAG TO MOVE / DRAG OUT TO REMOVE",juce::dontSendNotification);
+  else if(nextInventory>=0)help.setText("INGREDIENT: "+craft::ingredientName((craft::Ingredient)(nextInventory+1)),juce::dontSendNotification);
+  else help.setText("DRAG EFFECT ITEMS INTO THE CRAFTING GRID  |  ANY SLOT WORKS  |  DUPLICATES ALLOWED",juce::dontSendNotification);
+  repaint();
+ }
 }
