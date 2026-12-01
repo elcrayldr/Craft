@@ -13,7 +13,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout CrayLdrCraftAudioProcessor::
   p.add(std::make_unique<juce::AudioParameterFloat>(prefix+"rate","Module "+juce::String(i+1)+" Rate",juce::NormalisableRange<float>(0,1,0.001f),0.35f));
   p.add(std::make_unique<juce::AudioParameterFloat>(prefix+"tone","Module "+juce::String(i+1)+" Tone",juce::NormalisableRange<float>(0,1,0.001f),0.75f));
   p.add(std::make_unique<juce::AudioParameterFloat>(prefix+"feedback","Module "+juce::String(i+1)+" Feedback",juce::NormalisableRange<float>(0,0.94f,0.001f),0.3f));
-  p.add(std::make_unique<juce::AudioParameterFloat>(prefix+"mix","Module "+juce::String(i+1)+" Mix",juce::NormalisableRange<float>(0,1,0.001f),1.0f));
+  p.add(std::make_unique<juce::AudioParameterFloat>(prefix+"mix","Module "+juce::String(i+1)+" Mix",juce::NormalisableRange<float>(0,1,0.001f),1.0f));\n  p.add(std::make_unique<juce::AudioParameterBool>(prefix+"enabled","Module "+juce::String(i+1)+" Enabled",true));
  }
  return p;
 }
@@ -50,9 +50,17 @@ void CrayLdrCraftAudioProcessor::setSlot(int i,craft::Ingredient v){
 }
 void CrayLdrCraftAudioProcessor::clearGrid(){for(int i=0;i<9;++i)setSlot(i,craft::Ingredient::none);}
 void CrayLdrCraftAudioProcessor::moveSlot(int from,int to){
- if(from<0||from>8||to<0||to>8||from==to)return;auto s=getSlots();auto v=s[(size_t)from];if(from<to)for(int i=from;i<to;++i)s[(size_t)i]=s[(size_t)(i+1)];else for(int i=from;i>to;--i)s[(size_t)i]=s[(size_t)(i-1)];s[(size_t)to]=v;
- for(int i=0;i<9;++i)if(auto*p=apvts.getParameter("slot"+juce::String(i)))p->setValueNotifyingHost(p->convertTo0to1((float)(int)s[(size_t)i]));
- engine.setChain(s);
+ if(from<0||from>8||to<0||to>8||from==to)return;
+ auto s=getSlots();auto v=s[(size_t)from];if(from<to)for(int i=from;i<to;++i)s[(size_t)i]=s[(size_t)(i+1)];else for(int i=from;i>to;--i)s[(size_t)i]=s[(size_t)(i-1)];s[(size_t)to]=v;
+ const char* names[6]={"amount","rate","tone","feedback","mix","enabled"};
+ std::array<std::array<float,6>,9> moduleValues{};
+ for(int i=0;i<9;++i)for(int k=0;k<6;++k)moduleValues[(size_t)i][(size_t)k]=apvts.getRawParameterValue(moduleParamId(i,names[k]))->load(std::memory_order_relaxed);
+ auto moved=moduleValues[(size_t)from];if(from<to)for(int i=from;i<to;++i)moduleValues[(size_t)i]=moduleValues[(size_t)(i+1)];else for(int i=from;i>to;--i)moduleValues[(size_t)i]=moduleValues[(size_t)(i-1)];moduleValues[(size_t)to]=moved;
+ for(int i=0;i<9;++i){
+  if(auto*p=apvts.getParameter("slot"+juce::String(i)))p->setValueNotifyingHost(p->convertTo0to1((float)(int)s[(size_t)i]));
+  for(int k=0;k<6;++k)if(auto*p=apvts.getParameter(moduleParamId(i,names[k]))){const float value=moduleValues[(size_t)i][(size_t)k];p->setValueNotifyingHost(p->convertTo0to1(value));}
+ }
+ engine.setChain(s);publishEngineState();
 }
 void CrayLdrCraftAudioProcessor::applyRecipe(){
  auto slots=getSlots();engine.setChain(slots);
@@ -81,7 +89,7 @@ void CrayLdrCraftAudioProcessor::applyRecipe(){
   if(recipe=="Shimmer"&&id==craft::Ingredient::pitch){amount=0.68f;mix=0.75f;}
   if(recipe=="Wasteland"&&id==craft::Ingredient::distortion)amount=0.72f;
   if(recipe=="Old Radio"&&id==craft::Ingredient::filter)tone=0.18f;
-  const float values[5]={amount,rate,tone,feedback,mix};const char* names[5]={"amount","rate","tone","feedback","mix"};
+  const float values[5]={amount,rate,tone,feedback,mix};const char* names[6]={"amount","rate","tone","feedback","mix","enabled"};
   for(int k=0;k<5;++k)if(auto*p=apvts.getParameter(moduleParamId(i,names[k])))p->setValueNotifyingHost(p->convertTo0to1(values[k]));
  }
  publishEngineState();
