@@ -18,14 +18,15 @@
 - [x] Global Wet, Output, Bypass and input/output peak displays
 - [x] Sample-peak output protection and finite-value guard
 - [x] Automated recipe/ordering tests
+- [x] DSP smoke tests at 44.1/48/96/192 kHz, Wet=0 null, module enable and peak safety
 - [x] Windows CI workflow builds VST3 and executes tests
 
 ## Final local validation
-- [x] Windows x64 VST3 compiled successfully in GitHub Actions (run 46637020335; build and CTest passed)
+- [x] Windows x64 VST3 compiled successfully in GitHub Actions (run 46637898174; build and CTest passed)
 - [ ] Install the resulting VST3 and scan in FL Studio 26
 - [ ] Install the resulting VST3 and scan in Cubase 13
 - [ ] Verify save/reopen, automation, mono/stereo and long playback in both hosts
 - [ ] Audition all nine ingredients and nine recipes with vocals, drums, bass and full mixes
 - [ ] Tune DSP parameters by listening and measurement before any commercial release
 
-The source implementation is ready for its Windows build pass. Host and listening validation remain external because they require the user's actual DAW environment and audio material.
+The source implementation has passed Windows x64 VST3 compilation and automated recipe/DSP smoke tests. Host integration and listening validation remain external because they require the user's actual DAW environment and audio material.
