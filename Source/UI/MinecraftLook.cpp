@@ -25,7 +25,7 @@ bool MinecraftLook::loadFrom(const juce::File& root){
 }
 bool MinecraftLook::hasOriginalItems()const{for(int i=1;i<=9;++i)if(!items[(size_t)i].isValid())return false;return true;}
 void MinecraftLook::drawWorkbench(juce::Graphics&g,juce::Rectangle<float>r)const{
- if(crafting.isValid()){g.setImageResamplingQuality(juce::Graphics::lowResamplingQuality);g.drawImage(crafting,r);return;}
+ if(crafting.isValid()){g.setImageResamplingQuality(juce::Graphics::lowResamplingQuality);g.drawImageWithin(crafting,(int)r.getX(),(int)r.getY(),(int)r.getWidth(),(int)r.getHeight(),juce::RectanglePlacement::stretchToFit);return;}
  g.setColour(juce::Colour(0xffc6c6c6));g.fillRect(r);g.setColour(juce::Colour(0xff373737));g.drawRect(r,3.0f);
  g.setColour(juce::Colour(0xffeeeeee));g.drawLine(r.getX()+2,r.getY()+2,r.getRight()-2,r.getY()+2,3);
 }
